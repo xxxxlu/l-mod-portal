@@ -337,23 +337,9 @@
         const user = this.user;
         const avatarUrl = user.avatar_url || 'avatar.jpg';
         const nickname = user.nickname || '单机玩家';
-        // 只在这个浏览器登录过站长后台（有后台令牌）时显示后台入口；真正的权限由后台接口校验
-        const isSuperAdmin = (() => { try { return Boolean(localStorage.getItem('lmod_admin_token')); } catch (e) { return false; } })();
 
         const userHtml = `
           <div class="flex items-center space-x-2">
-            ${isSuperAdmin ? `
-              <a 
-                href="admin" 
-                target="_blank" 
-                class="hidden sm:flex items-center space-x-1.5 bg-gradient-to-r from-purple-600/30 via-pink-600/30 to-purple-600/30 hover:from-purple-600/50 hover:to-pink-600/50 text-purple-200 px-2.5 py-1 rounded-full text-xs font-bold border border-purple-500/40 shadow-sm transition-all" 
-                title="站长管理中台 (特权通道)"
-              >
-                <span>👑</span>
-                <span class="font-mono">中台管理</span>
-              </a>
-            ` : ''}
-
             <div class="relative" id="user-profile-menu-wrap">
               <button 
                 type="button" 
@@ -376,7 +362,6 @@
                   <div class="overflow-hidden min-w-0 flex-1">
                     <div class="font-bold text-zinc-900 dark:text-white truncate flex items-center gap-1.5">
                       <span>${nickname}</span>
-                      ${isSuperAdmin ? '<span class="text-[9px] font-mono px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30">👑 站长</span>' : ''}
                     </div>
                     <div class="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono-tech truncate">${user.email || '未绑定'}</div>
                     <div class="mt-1 flex items-center gap-1.5">
@@ -387,16 +372,6 @@
                 </div>
 
                 <div class="space-y-1">
-                  ${isSuperAdmin ? `
-                    <a href="admin" target="_blank" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-left bg-gradient-to-r from-purple-500/15 to-pink-500/15 hover:from-purple-500/25 hover:to-pink-500/25 border border-purple-500/30 transition text-purple-200 font-bold mb-1 group">
-                      <span class="flex items-center space-x-2">
-                        <span>👑</span>
-                        <span>站长管理中台 (Admin)</span>
-                      </span>
-                      <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-purple-500/30 text-purple-300 group-hover:translate-x-0.5 transition-transform">进入 →</span>
-                    </a>
-                  ` : ''}
-
                   <button onclick="window.LModAuth.filterMyFavorites()" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-zinc-100 dark:hover:bg-white/5 transition text-zinc-700 dark:text-zinc-300">
                     <span class="flex items-center space-x-2"><span>⭐</span><span>我的单机收藏</span></span>
                     <span class="font-mono-tech font-bold text-purple-500 bg-purple-500/10 px-2 py-0.5 rounded-full text-[10px]" id="user-popover-fav-count">${this.favorites.size} 款</span>
@@ -434,19 +409,12 @@
                   <div class="truncate">
                     <div class="font-bold text-xs text-white truncate flex items-center gap-1">
                       <span>${nickname}</span>
-                      ${isSuperAdmin ? '<span class="text-[8px] bg-amber-500/20 text-amber-300 px-1 rounded font-mono">👑 站长</span>' : ''}
                     </div>
-                    <div class="text-[10px] text-purple-400 font-mono">${isSuperAdmin ? '站长特权账号' : '已登录玩家'}</div>
+                    <div class="text-[10px] text-purple-400 font-mono">已登录玩家</div>
                   </div>
                 </div>
                 <span class="text-xs text-purple-400 font-bold">${this.favorites.size} 收藏</span>
               </div>
-              ${isSuperAdmin ? `
-                <a href="admin" target="_blank" class="w-full flex items-center justify-center space-x-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white py-2 rounded-xl text-xs font-bold shadow-md transition">
-                  <span>👑</span>
-                  <span>进入站长管理中台</span>
-                </a>
-              ` : ''}
             </div>
           `;
         }

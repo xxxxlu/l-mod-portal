@@ -195,13 +195,7 @@ def verify_or_generate_cf_configs():
     else:
         log_pass("验证通过: public/favicon.svg 存在")
 
-    # 5. Clean URLs Directory Indexes (admin & radar)
-    admin_dir = PUBLIC_DIR / "admin"
-    admin_dir.mkdir(exist_ok=True)
-    if (PUBLIC_DIR / "admin.html").exists():
-        (admin_dir / "index.html").write_text((PUBLIC_DIR / "admin.html").read_text(encoding="utf-8"), encoding="utf-8")
-        log_pass("已同步生成 clean URL 目录入口: public/admin/index.html")
-
+    # 5. Clean URLs Directory Index (radar)
     radar_dir = PUBLIC_DIR / "radar"
     radar_dir.mkdir(exist_ok=True)
     if (PUBLIC_DIR / "radar.html").exists():

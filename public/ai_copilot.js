@@ -4,7 +4,7 @@
  * 纯净前台对话架构 (Zero-Config, Pure Chat Experience)：
  * 1. 【彻底移除前台 API Key 设置】：
  *    - 前台玩家端绝不暴露任何 API Key 输入框或设置弹窗
- *    - 站长在中台 (/admin) 统一配置云端大模型，前台只负责纯粹、高效的游戏智库对话
+ *    - 站长在后台统一配置云端大模型，前台只负责纯粹、高效的游戏智库对话
  * 2. 【彻底修复回车双发 Bug】：
  *    - 严格监听中文拼音组合状态 (isComposing / compositionstart / compositionend / keyCode === 229)
  *    - 状态机双重互斥锁 (state.isSending & state.isLoading)，彻底杜绝连续并发误投递

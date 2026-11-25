@@ -1,7 +1,7 @@
 # L-MOD Vault 游戏数据与 Cloudflare D1 指南
 
 > **2026-11-23 起：D1 是游戏数据的真源。**
-> 后台「游戏与指令运维」直接改 D1 `games.raw_json`，网站通过 `/api/v1/catalog` 读，保存后刷新页面就能看到。
+> 站长后台（不在本仓库）直接改 D1 `games.raw_json`，网站通过 `/api/v1/catalog` 读，保存后刷新页面就能看到。
 > `public/data.js` 里的 `GAMES_DATA` 只是从 D1 导出的快照，用来先渲染和兜底。
 > 本机主数据 `src/data/games_top100.json` 和「改 JSON → 生成 data.js → 灌 D1」的老流程已经退役（见第八节）。
 
@@ -48,10 +48,9 @@ GitHub Pages（xxxxlu.github.io）跨域调 https://lmod-vault.pages.dev；Cloud
 
 `is_hidden`、`content_rev`、`game_doc_revisions`、`catalog_version` 来自 `database/migration_v5_game_docs.sql`。
 
-**为什么派生表留着、不改成只读 `raw_json`**：AI 助手（`ai/chat.js`、`ai/context.js`、`admin/ai/test.js`）、
-`games/:id/commands|bundles|download`、`meta/version`、`admin/me` 都按行查它们；改成每次请求解析 `raw_json`
+**为什么派生表留着、不改成只读 `raw_json`**：AI 助手（`ai/chat.js`、`ai/context.js`）、
+`games/:id/commands|bundles|download`、`meta/version` 和站长后台的几个接口都按行查它们；改成每次请求解析 `raw_json`
 会在免费版 10ms CPU 限额里吃紧，也要改一批 AI 文件。所以保留成索引，保存时在同一个事务里从 `raw_json` 重建，内容永远一致。
-后台原来单条改指令 / 改游戏行的接口（`admin/commands/save`、`admin/commands/delete`、`admin/games/update`）已删除。
 
 ## 三、铁律
 
@@ -63,17 +62,17 @@ GitHub Pages（xxxxlu.github.io）跨域调 https://lmod-vault.pages.dev；Cloud
   新写进去的这类说法直接拦下（错误），库里原有的只提示（警告）；「一键 / 绝对 / 神器」这类夸张词只提示。
   校验规则在 `_game_doc.js` 的 `validateGameDoc`，结构规则和 `scripts/verify_deployment.py` 一致。
 
-## 四、日常：在后台改游戏数据
+## 四、日常：游戏数据由站长在后台改
 
-后台 → 「游戏与指令运维」：
+站长后台和它的接口不在本仓库，单独维护、不公开。和本仓库相关的约定：
 
-- **编辑**：分块改基本信息 / 8 语言标题、控制台与指令、场景套餐、精选 Mod、避坑笔记；「整份 JSON」可以直接改原文。
-  「检查」只校验不保存；「保存」后版本号 +1，接口缓存随之失效，前台刷新就是新内容。
-- **历史版本**：每次保存前的版本都留着，可以载入编辑器再保存回去（等于回滚，也会留一条新记录）。
-- **新增游戏**：id 只能是小写字母、数字和 `-`。新游戏的雷达字段要等下一次导出快照 + 雷达定时任务才有；修改器字段按 `trainers.json` 算。
-- **隐藏 / 恢复显示**：不删数据，用户的收藏和订阅都还在。
-
-注意：AI 助手的游戏别名表（`build_game_aliases.py`）跟着快照走，改了标题 / 别名要等下一次导出快照才进 AI。
+- 后台保存的是整份游戏文档，校验规则就是本仓库 `functions/api/v1/catalog/_game_doc.js` 的 `validateGameDoc`；
+  保存后 `catalog_version` +1，公开接口的缓存随之失效，前台刷新就是新内容。
+- 不要的游戏只隐藏（`games.is_hidden = 1`），不删行：用户的收藏和订阅都还在。
+- 新游戏的雷达字段要等下一次导出快照 + 雷达定时任务才有；修改器字段按 `trainers.json` 算。
+- AI 助手的游戏别名表（`build_game_aliases.py`）跟着快照走，改了标题 / 别名要等下一次导出快照才进 AI。
+- `_game_doc.js`、`trainers/_store.js`、`functions/api/_radar_status.js` 三个模块后台也在用：改它们的导出名或行为时，
+  在 PR 里写清楚，站长那边要同步。
 
 ## 五、发版：把 D1 的改动带进快照
 
@@ -114,9 +113,8 @@ npx --yes wrangler@4.154.0 pages dev public --port 8788
 测试：
 
 ```bash
-node --test scripts/tests/catalog/                     # 目录接口、后台保存 / 隐藏 / 校验、和 Python 派生结果对齐
+node --test scripts/tests/catalog/                     # 目录接口、隐藏游戏、校验、和 Python 派生结果对齐
 python3 -m unittest discover -s scripts/tests/db -v    # 种子 SQL、导出快照
-node scripts/test_admin_api.js                          # 后台其它接口（要先跑第 1 步生成 database/lmod_vault.db）
 ```
 
 ## 七、改线上 D1 结构（迁移）
@@ -149,7 +147,6 @@ npx --yes wrangler@4.154.0 d1 execute lmod-vault-db --remote --file database/mig
 - `src/data/games_top100.json`（本机主数据）：退役。`export_d1_snapshot.py` 发现它还在会提醒改名备份，免得老脚本拿它覆盖 `data.js`。
 - `scripts/sync_to_database.py`：**只用于一次性导入**（线上 2026-11-20 已导入过）和建本地开发库，不带 `--one-time-import` 不运行。
   它生成的 SQL 灌到哪个库，就会覆盖那个库里后台保存过的内容。
-- 后台旧接口 `admin/games/update`、`admin/commands/save`、`admin/commands/delete`：已删除，改用整份文档保存。
 - 生成 / 补全数据的老脚本（直接写 JSON 或 data.js、绕过 D1）：是否删除待站长定，在那之前**别跑**：
   `enrich_database_v2.py`、`enrich_database_v3.py`、`enrich_flagship_scenarios.py`、`enrich_rank5_7_flagships.py`、
   `enrich_rank8_14_tier2.py`、`deep_enrich_game.py`、`deep_enrich_witcher3.py`、`deep_enrich_wukong.py`、

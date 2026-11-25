@@ -1,6 +1,6 @@
 # 安全问题报告 / Security Policy
 
-发现安全问题（例如后台鉴权绕过、接口越权、数据泄露）时，请**不要**开公开 Issue。
+发现安全问题（例如鉴权绕过、接口越权、数据泄露）时，请**不要**开公开 Issue。
 
 请在本仓库的 **Security → Report a vulnerability** 私密提交。写清楚：
 
@@ -19,7 +19,7 @@ Please keep the details private until a fix is released.
 ## 范围 / Scope
 
 - 线上站点 `lmod-vault.pages.dev` 和 GitHub Pages 镜像；
-- `functions/` 下的接口、站长后台（`/admin`）。
+- `functions/` 下的接口。
 
 站点上链接到的第三方修改器、Mod、工具不在范围内，请直接联系对应作者。
 Third-party trainers, mods and tools linked from the site are out of scope; please contact their authors.

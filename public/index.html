@@ -5,12 +5,8 @@
   <!-- Anti-Flicker & Theme Synchronizer -->
   <script>
     (function () {
-      // Immediate clean routing redirect for /admin or /radar
+      // Immediate clean routing redirect for /radar
       const pathname = window.location.pathname.replace(/\/+$/, '');
-      if (pathname === '/admin' || window.location.hash === '#/admin') {
-        window.location.replace('/admin.html');
-        return;
-      }
       if (pathname === '/radar' || window.location.hash === '#/radar') {
         window.location.replace('/radar.html');
         return;
@@ -1003,10 +999,6 @@
           <button onclick="setDetailTab('reviews')" id="detail-tab-btn-reviews" class="detail-tab-btn px-5 py-2 rounded-full text-xs sm:text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all shrink-0">
             <span id="tab-text-reviews">💬 排错与反馈</span>
           </button>
-          <!-- Owner-only marketing tool: shown only when an admin token is in localStorage (see syncSocialCardsTab) -->
-          <button onclick="setDetailTab('social-cards')" id="detail-tab-btn-social-cards" class="detail-tab-btn hidden px-5 py-2 rounded-full text-xs sm:text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all shrink-0">
-            <span id="tab-text-social-cards">🎨 官方 5 联卡片</span>
-          </button>
         </div>
 
         <!-- TAB 1: CONSOLE CHEATS -->
@@ -1145,7 +1137,7 @@
                 </div>
               </div>
 
-              <!-- Downloads: site copy of the FLiNG original (when uploaded in /admin) + the official page (always) -->
+              <!-- Downloads: site copy of the FLiNG original (when the site owner uploaded one) + the official page (always) -->
               <div class="flex flex-col gap-2 shrink-0 xl:w-80">
                 <div class="flex flex-col sm:flex-row xl:flex-col items-stretch sm:items-center xl:items-stretch gap-3">
                   <button
@@ -1236,13 +1228,6 @@
               </button>
               <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed" id="troubleshoot-feedback-desc">指令无效、链接失效或页面信息有误，可以在这里提交给我们。</p>
             </div>
-          </div>
-        </div>
-
-        <!-- TAB 5: 5-CARD SOCIAL DISTRIBUTION MATRIX (1080x1440 HD CARDS) -->
-        <div id="detail-content-social-cards" class="hidden space-y-6">
-          <div id="detail-social-cards-container">
-            <!-- Injected by renderSocialCardsTab(game) -->
           </div>
         </div>
 
@@ -1414,8 +1399,8 @@
   <script src="js/vault-auth.js"></script>
   <!-- L-MOD AI Copilot -->
   <script src="ai_copilot.js?v=20261124"></script>
-  <!-- L-MOD Stealth Admin Gateway (Ctrl+Shift+L / 5-Clicks) -->
-  <script src="js/admin-stealth.js"></script>
+  <!-- Site-wide emergency broadcast banner (/api/v1/radar/overview) -->
+  <script src="js/emergency-broadcast.js"></script>
 
   <!-- Application Logic -->
   <script>
@@ -1797,7 +1782,7 @@
 
     // 数据更新后原地重画详情：保留当前标签页、页内搜索词和滚动位置
     function refreshDetailInPlace(game) {
-      const tab = ['console', 'mods', 'trainers', 'reviews', 'social-cards'].find(name => {
+      const tab = ['console', 'mods', 'trainers', 'reviews'].find(name => {
         const el = document.getElementById('detail-content-' + name);
         return el && !el.classList.contains('hidden');
       }) || 'console';
@@ -1892,7 +1877,6 @@
       setElText('tab-text-mods', t('tabMods'));
       setElText('tab-text-trainers', t('tabTrainers'));
       setElText('tab-text-reviews', t('tabTroubleshoot'));
-      setElText('tab-text-social-cards', t('tabSocialCards'));
 
       // Troubleshooting & feedback tab
       setElText('troubleshoot-ai-btn', t('troubleshootAskAiBtn'));
@@ -1949,9 +1933,6 @@
       setElText('mod-modal-btn-retrigger', t('modRetriggerBtn'));
       setElText('mod-modal-btn-nexus', t('modNexusBtn'));
       setElText('mod-modal-btn-close', t('modClose'));
-
-      // Image Modal
-      setElText('image-modal-dl-text', t('downloadHdCard'));
 
       // Footer
       setElText('footer-note', t('footerNote'));
@@ -2551,11 +2532,10 @@
       document.getElementById('detail-enable-guide').innerText = guideText;
       syncConsoleGuideTexts(game);
       
-      // Render Scenario Bundles, Pitfall Notes and the Radar Card (the owner-only 5-card tab renders when opened)
+      // Render Scenario Bundles, Pitfall Notes and the Radar Card
       renderScenarioBundles(game);
       renderPitfallNotes(game);
       renderRadarCard(game);
-      syncSocialCardsTab();
       renderConsoleCategories(game.consoleCategories || []);
 
       // Sync Detail Favorite Heart Button State
@@ -2752,7 +2732,7 @@
     }
 
     // FLiNG trainer tab: metadata comes from public/trainers.json via scripts/fling_trainer_sync.py.
-    // Download: the official page always; plus a site-hosted copy of the original when one is uploaded in /admin.
+    // Download: the official page always; plus a site-hosted copy of the original when the site owner uploaded one.
     function renderTrainerTab(game) {
       const tInfo = game && game.hasTrainer ? game.trainerInfo : null;
       const show = (id, on) => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !on); };
@@ -2779,7 +2759,7 @@
 
     // ==========================================
     // SITE-HOSTED FLiNG TRAINER COPIES
-    // Uploaded in /admin →「修改器包」, stored in Workers KV, listed by /api/v1/trainers/manifest.
+    // Uploaded by the site owner, stored in Workers KV, listed by /api/v1/trainers/manifest.
     // GitHub Pages has no Functions, so it reads the manifest and /dl/ from the Cloudflare Pages site.
     // ==========================================
     const TRAINER_SITE_ORIGIN = /(^|\.)lmod-vault\.pages\.dev$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)
@@ -3101,23 +3081,17 @@
       copyText(p, t('pathCopiedToast'));
     }
 
-    // Toggles classes instead of overwriting className, so a hidden tab button (social cards) stays hidden.
+    // Toggles classes instead of overwriting className, so a hidden tab button stays hidden.
     const DETAIL_TAB_ACTIVE_CLS = ['font-semibold', 'bg-white', 'dark:bg-[#A855F7]', 'text-zinc-900', 'dark:text-white', 'shadow-sm'];
     const DETAIL_TAB_IDLE_CLS = ['font-medium', 'text-zinc-600', 'dark:text-zinc-400', 'hover:text-zinc-900', 'dark:hover:text-white'];
     function setDetailTab(tab) {
-      // The 5-card tab is an owner-only tool: without an admin token fall back to the console tab
-      if (tab === 'social-cards') {
-        if (!hasAdminToken()) tab = 'console';
-        else if (activeGame) renderSocialCardsTabOnce(activeGame);
-      }
-
       document.querySelectorAll('.detail-tab-btn').forEach(btn => {
         const on = btn.id === 'detail-tab-btn-' + tab;
         DETAIL_TAB_ACTIVE_CLS.forEach(c => btn.classList.toggle(c, on));
         DETAIL_TAB_IDLE_CLS.forEach(c => btn.classList.toggle(c, !on));
       });
 
-      ['console', 'mods', 'trainers', 'reviews', 'social-cards'].forEach(t => {
+      ['console', 'mods', 'trainers', 'reviews'].forEach(t => {
         const el = document.getElementById('detail-content-' + t);
         if (el) el.classList.add('hidden');
       });
@@ -3464,228 +3438,6 @@
     }
 
     // ==========================================
-    // 5-CARD SOCIAL DISTRIBUTION MATRIX HANDLER
-    // ==========================================
-    const FLAGSHIP_FOLDERS = {
-      'cyberpunk-2077': '01_cyberpunk-2077',
-      'black-myth-wukong': '02_black-myth-wukong',
-      'witcher-3': '03_witcher-3',
-      'baldurs-gate-3': '04_baldurs-gate-3',
-      'elden-ring': '05_elden-ring',
-      'skyrim-se': '06_skyrim-se',
-      'fallout-4': '07_fallout-4'
-    };
-
-    const CARD_METAS = [
-      { num: 1, name: 'hook', title: 'Slide 1 · 痛点避坑卡', tag: '痛点暴击', desc: '痛点直击 + 远离来路不明的修改器 + 官方原生离线' },
-      { num: 2, name: 'setup', title: 'Slide 2 · 控制台设置卡', tag: '小白教程', desc: '3 步打开控制台 + .bat 脚本说明 + 键位提示' },
-      { num: 3, name: 'commands', title: 'Slide 3 · 场景套餐卡', tag: '高频指令', desc: '新手破荒 / 意难平救赎 / 二周目神装满配' },
-      { num: 4, name: 'mods', title: 'Slide 4 · 护航模组卡', tag: '精选 Mod', desc: '几款解决痛点的 Mod + 版本与前置要求' },
-      { num: 5, name: 'cta', title: 'Slide 5 · 避坑雷达自取卡', tag: '私域暗号', desc: 'Steam 更新提醒 + 专属自取暗号' }
-    ];
-
-    // Owner-only: the tab shows only with the same admin token key that admin.html and js/admin-stealth.js use.
-    const ADMIN_TOKEN_KEY = 'lmod_admin_token';
-    let socialCardsRenderedKey = null;
-
-    function hasAdminToken() {
-      try { return !!localStorage.getItem(ADMIN_TOKEN_KEY); } catch (e) { return false; }
-    }
-
-    // Called on every detail render: show/hide the tab button and drop the previous game's cards
-    // (they are rendered again only when the tab is opened).
-    function syncSocialCardsTab() {
-      const btn = document.getElementById('detail-tab-btn-social-cards');
-      if (btn) btn.classList.toggle('hidden', !hasAdminToken());
-      socialCardsRenderedKey = null;
-      const container = document.getElementById('detail-social-cards-container');
-      if (container) container.innerHTML = '';
-    }
-
-    function renderSocialCardsTabOnce(game) {
-      const key = game.id + '|' + currentLang;
-      if (socialCardsRenderedKey === key) return;
-      renderSocialCardsTab(game);
-      socialCardsRenderedKey = key;
-    }
-
-    function renderSocialCardsTab(game) {
-      const container = document.getElementById('detail-social-cards-container');
-      if (!container) return;
-
-      const folder = FLAGSHIP_FOLDERS[game.id];
-      const localizedTitle = (game.titles && game.titles[currentLang]) ? game.titles[currentLang] : game.title;
-      const secretCode = game.radarSecretCode || '老L单机888';
-
-      if (!folder) {
-        container.innerHTML = `
-          <div class="bg-white dark:bg-[#141518] rounded-[28px] p-8 border border-zinc-200/80 dark:border-white/10 shadow-sm text-center space-y-4">
-            <div class="w-16 h-16 mx-auto rounded-2xl bg-zinc-100 dark:bg-white/5 flex items-center justify-center text-3xl">
-              ⏳
-            </div>
-            <h3 class="text-base font-bold text-zinc-900 dark:text-white">《${localizedTitle}》图文矩阵正在工期排期中</h3>
-            <p class="text-xs text-zinc-500 dark:text-zinc-400 max-w-md mx-auto">
-              目前已完成 Rank 1 ~ Rank 7 旗舰大作 1080×1440 高清卡片总装。本游戏已被列入流水线后续排期计划（按周迭代）。
-            </p>
-            <a href="radar?game=${game.id}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#A855F7] hover:bg-[#A855F7] text-white text-xs font-semibold shadow-sm transition-all">
-              <span>查看 Steam 避坑兼容性诊断</span>
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
-            </a>
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = `
-        <div class="space-y-6">
-          
-          <!-- Top Title & Badge Banner -->
-          <div class="bg-gradient-to-r from-purple-900/30 via-zinc-900 to-indigo-900/30 rounded-[28px] p-6 border border-purple-500/25 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4 text-white">
-            <div class="space-y-1.5">
-              <div class="flex items-center space-x-2">
-                <span class="bg-purple-500/20 text-purple-300 text-[10px] font-mono px-2.5 py-0.5 rounded-full border border-purple-500/30 font-bold uppercase">
-                  1080×1440 HD · 3:4 比例
-                </span>
-                <span class="bg-emerald-500/20 text-emerald-300 text-[10px] font-mono px-2.5 py-0.5 rounded-full border border-emerald-500/30 font-bold">
-                  小红书 / B 站规格
-                </span>
-              </div>
-              <h3 class="text-lg sm:text-xl font-black tracking-tight text-white flex items-center gap-2">
-                <span>🎨 《${localizedTitle}》官方首发 5 联高清避坑图文卡片</span>
-              </h3>
-              <p class="text-xs text-zinc-300">
-                按小红书与 B 站常用的 3:4 竖图规格制作。点击任意卡片即可放大全屏预览 1080×1440 像素原图或一键下载。
-              </p>
-            </div>
-
-            <!-- Secret code pill -->
-            <div class="shrink-0 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-              <div class="bg-black/40 px-3.5 py-2 rounded-xl border border-white/10 text-xs flex items-center justify-between gap-2">
-                <span class="text-zinc-400">自取暗号:</span>
-                <span class="font-mono font-bold text-amber-400">【${secretCode}】</span>
-              </div>
-              <button onclick="copyRadarSecretCode('${secretCode}')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-zinc-950 font-bold text-xs shadow-md transition-all cursor-pointer">
-                复制暗号
-              </button>
-            </div>
-          </div>
-
-          <!-- 5 Cards Horizontal Grid Carousel -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            ${CARD_METAS.map(m => {
-              const imgUrl = `social_distribution/${folder}/images/card_${m.num}_${m.name}.png`;
-              return `
-                <div class="bg-white dark:bg-[#141518] rounded-[22px] p-3 border border-zinc-200/80 dark:border-white/10 shadow-sm flex flex-col justify-between space-y-3 group hover:border-[#A855F7]/40 transition-all">
-                  <div class="relative overflow-hidden rounded-xl bg-black cursor-pointer" onclick="openImageModal('${imgUrl}', '《${localizedTitle}》${m.title}')">
-                    <img 
-                      src="${imgUrl}" 
-                      alt="${m.title}" 
-                      class="w-full aspect-[3/4] object-cover group-hover:scale-105 transition-transform duration-300"
-                      loading="lazy"
-                    />
-                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                      <span class="px-3 py-1.5 rounded-full bg-white/90 text-zinc-950 font-bold text-xs shadow-lg flex items-center gap-1">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path></svg>
-                        <span>放大原图</span>
-                      </span>
-                    </div>
-                  </div>
-
-                  <div class="space-y-1 px-1">
-                    <div class="flex items-center justify-between">
-                      <span class="text-xs font-bold text-zinc-900 dark:text-white truncate">${m.title}</span>
-                      <span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-[#A855F7]/10 text-[#A855F7] dark:text-purple-400 font-semibold">${m.tag}</span>
-                    </div>
-                    <p class="text-[11px] text-zinc-500 dark:text-zinc-400 line-clamp-2 leading-relaxed">${m.desc}</p>
-                  </div>
-
-                  <div class="pt-2 border-t border-zinc-100 dark:border-white/5 flex items-center justify-between text-xs px-1">
-                    <button onclick="openImageModal('${imgUrl}', '《${localizedTitle}》${m.title}')" class="text-[#A855F7] dark:text-purple-400 hover:underline font-medium cursor-pointer">预览</button>
-                    <a href="${imgUrl}" download="${game.id}_card_${m.num}_${m.name}.png" class="text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium flex items-center gap-1">
-                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                      <span>保存</span>
-                    </a>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-
-          <!-- Social Copywriting Module -->
-          <div class="bg-white dark:bg-[#141518] rounded-[24px] p-6 border border-zinc-200/80 dark:border-white/10 shadow-sm space-y-4">
-            <div class="flex items-center justify-between flex-wrap gap-2">
-              <div>
-                <h4 class="font-bold text-sm sm:text-base text-zinc-900 dark:text-white flex items-center gap-2">
-                  <span>📝 小红书 / B站 / 微信公众号发布文案套件</span>
-                  <span class="text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded font-mono font-bold">已脱敏零违规</span>
-                </h4>
-                <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">直接一键拷贝文案并配合上方 5 联图，即可在各大社交平台发布引流并沉淀私域</p>
-              </div>
-
-              <div class="flex items-center space-x-2">
-                <button onclick="copySocialPost('${game.id}', 'xhs')" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer">
-                  <span>📕 复制小红书文案</span>
-                </button>
-                <button onclick="copySocialPost('${game.id}', 'bili')" class="px-3.5 py-2 rounded-xl bg-[#A855F7] hover:bg-[#A855F7] text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer">
-                  <span>📺 复制B站动态文案</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Live Text Preview Box -->
-            <div class="bg-zinc-50 dark:bg-[#0c0d10] rounded-2xl p-4 border border-zinc-200/80 dark:border-white/10 text-xs text-zinc-700 dark:text-zinc-300 font-mono space-y-2 max-h-56 overflow-y-auto leading-relaxed">
-              <div class="text-zinc-400 font-bold border-b border-zinc-200 dark:border-white/5 pb-1">文案核心提炼 (预览)：</div>
-              <p>兄弟们，别再去盗版网站下载那些捆绑全家桶弹窗的第三方修改器了！玩【${localizedTitle}】可以先看看游戏自带的控制台与调试指令，免费，只在单机离线模式下用，操作前记得备份存档。.bat 脚本和指令都在 L-MOD Vault 网站本游戏页，免费看，脚本是纯文本；想进玩家互助群，在后台发送暗号【${secretCode}】。</p>
-            </div>
-          </div>
-
-        </div>
-      `;
-    }
-
-    function copySocialPost(gameId, platform) {
-      const game = allGames.find(g => g.id === gameId);
-      const title = (game && game.titles && game.titles[currentLang]) ? game.titles[currentLang] : (game?.title || gameId);
-      const secret = (game && game.radarSecretCode) ? game.radarSecretCode : '老L单机888';
-
-      let text = '';
-      if (platform === 'xhs') {
-        text = `【${title}】别再去下来路不明的修改器了！先看看自带控制台\n\n兄弟们，千万别再去下载来路不明、捆绑弹窗的修改器了！\n先试试《${title}》自带的控制台与调试指令，只在单机离线模式下用，操作前记得备份存档。\n\n老L整理了【高频逃课救赎套餐】：\n1. 新手破荒起飞包（手残救星）\n2. 意难平救赎包（逆转遗憾支线）\n3. 全神装满配自由代码合集\n\n.bat 脚本和指令都在 L-MOD Vault 网站本游戏页，免费看；指令没有逐条实测，用前先备份存档。想进玩家互助群，在后台发送暗号：【${secret}】。\n\n#${title} #单机游戏 #Steam游戏 #单机游戏攻略 #游戏避坑指南`;
-        copyText(text, '📕 小红书文案已复制！');
-      } else {
-        text = `各位游隼/猎魔人/天命人好，我是老L！\n\n《${title}》控制台使用指南发布！\n- 📡 Steam 更新情况看避坑雷达，更新后先确认 Mod 和修改器跟上了没有；\n- ⚡ 只在单机离线模式下用，脚本是纯文本，可用记事本查看；\n- 🎮 附带新手开荒起飞与意难平救赎三大场景套餐；\n- 🛠️ 老L写的 .bat 脚本只做它显示出来的检查和改动，可用记事本查看全部内容。\n\n5 联图教程见配图；脚本和指令在 L-MOD Vault 网站本游戏页，想进玩家互助群，后台私信发送暗号【${secret}】。`;
-        copyText(text, '📺 B站动态/专栏发布文案已复制！');
-      }
-    }
-
-    // ==========================================
-    // IMAGE MODAL PREVIEW HANDLER
-    // ==========================================
-    function openImageModal(src, title) {
-      const modal = document.getElementById('image-modal');
-      const img = document.getElementById('image-modal-img');
-      const titleEl = document.getElementById('image-modal-title');
-      const dl = document.getElementById('image-modal-download');
-      if (!modal || !img) return;
-
-      img.src = src;
-      if (titleEl) titleEl.innerText = title || '1080×1440 高清卡片原图';
-      if (dl) {
-        dl.href = src;
-        dl.setAttribute('download', src.split('/').pop());
-      }
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeImageModal() {
-      const modal = document.getElementById('image-modal');
-      if (!modal) return;
-      modal.classList.remove('flex');
-      modal.classList.add('hidden');
-    }
-
-    // ==========================================
     // RADAR STATE (same rule as radar.html getGameCompatibility)
     // radarReason (v2 monitor) → colour + wording; only legacy compatibilityStatus →
     // keep the colour, say it is the old radar; no data / no steamAppId → not checked.
@@ -3921,7 +3673,6 @@ pause`;
       if (e.key === 'Escape') {
         closeLazyDoorModal();
         closeModModal();
-        closeImageModal();
       }
     });
 
@@ -4018,19 +3769,6 @@ pause`;
 
     init();
   </script>
-  <!-- High-Definition Image Preview Modal -->
-  <div id="image-modal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md hidden items-center justify-center p-4 transition-all" onclick="closeImageModal()">
-    <div class="relative max-w-4xl max-h-[95vh] flex flex-col items-center" onclick="event.stopPropagation()">
-      <button onclick="closeImageModal()" class="absolute -top-10 right-0 text-white/70 hover:text-white p-2 cursor-pointer">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-      </button>
-      <img id="image-modal-img" src="" alt="Card Preview" class="max-h-[82vh] rounded-2xl shadow-2xl border border-white/20 object-contain">
-      <div class="mt-3 flex items-center space-x-3 text-xs">
-        <span id="image-modal-title" class="text-white font-bold"></span>
-        <a id="image-modal-download" href="#" download class="px-4 py-1.5 rounded-full bg-[#A855F7] hover:bg-[#A855F7] text-white font-semibold transition-all"><span id="image-modal-dl-text">下载 1080×1440 原图</span></a>
-      </div>
-    </div>
-  </div>
 
 </body>
 </html>
