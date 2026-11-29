@@ -2,7 +2,7 @@
 
 <!-- radar-new-red: 0 -->
 
-- 巡检时间：`2026-11-28T09:51:28Z`（UTC）
+- 巡检时间：`2026-11-29T09:54:43Z`（UTC）
 - 范围：99 款带 Steam AppID 的游戏（非 Steam 游戏不巡检）
 - 规则：Steam 公共分支 build 发布时间 ≤ 14 天算「刚更新」；框架资料 `hooksExe` 为 true 才亮红；build ≤ 90 天且修改器早于它超过 1 天亮黄。公告只展示，不参与判定。
 - 没取到 build 信息的游戏，雷达字段保持上次的值不动；只是公告没取到的照常判定，公告标题和链接保留上次的值。
@@ -102,7 +102,7 @@
 | 22 | 生化危机 8：村庄 | 🟢 | `quiet` | `22373341` | 2026-03-31T01:03:35Z | 2026-02-04 | [Resident Evil Veronica Store Page now o…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1834602721197803) |
 | 23 | 消逝的光芒 | 🟢 | `quiet` | `24076292` | 2026-07-07T12:09:25Z | 2022-09-02 | [Steam Halloween Sale X Dying Light now …](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1847286114046170) |
 | 24 | 消逝的光芒 2 | 🟡 | `recent-update` | `26889205` | 2026-11-25T13:00:57Z | 2026-10-22 | [CLAIM YOUR REWARDS Halloween Showdown 2…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849458702689537) |
-| 25 | 辐射：新维加斯 | 🟢 | `quiet` | `1510068` | 2018-05-08T22:34:07Z | — | [Fallout Discounted for Steam Holiday De…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1478591738298709850) |
+| 25 | 辐射：新维加斯 | 🟢 | `quiet` | `1510068` | 2018-05-08T22:34:07Z | — | [Fallout Discounted for Steam Holiday De…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/3819571572127262350) |
 | 26 | 边缘世界 | 🟢 | `quiet` | `23969874` | 2026-06-30T17:12:35Z | — | [Bundle up with the RimWorld winter coll…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852991371) |
 | 27 | 僵尸毁灭工程 | 🟢 | `quiet` | `26486631` | 2026-11-09T14:03:25Z | — | [42.22.2 STABLE Released](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1848664643355564) |
 | 28 | 森林 | 🟢 | `quiet` | `20229486` | 2025-10-03T17:00:09Z | — | [Unity security update](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1811772772517783) |
@@ -113,7 +113,7 @@
 | 33 | 文明 6 | 🟡 | `recent-update` | `26595377` | 2026-11-19T18:59:18Z | 2022-12-22 | [Black Friday Deals on the Best of 2K.*](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849827110443060) |
 | 34 | 十字军之王 3 | 🟡 | `recent-update` | `26785313` | 2026-11-19T14:45:41Z | 2026-11-26 | [Update 1.21.0.3](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849827110428649) |
 | 35 | 钢铁雄心 4 | 🟡 | `recent-update` | `26921304` | 2026-11-26T12:59:45Z | 2026-06-14 | [The Steam Awards are here!](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852989742) |
-| 36 | 群星 | 🟡 | `recent-update` | `26639410` | 2026-11-23T13:55:42Z | 2026-06-26 | [Stellaris Dev Diary #442 - Multiplayer …](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852989373) |
+| 36 | 群星 | 🟡 | `recent-update` | `26639410` | 2026-11-23T13:55:42Z | 2026-06-26 | [Nominate Stellaris for the 'Labor of Lo…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852993194) |
 | 37 | 全面战争：战锤 3 | 🟡 | `recent-update` | `26810549` | 2026-11-20T12:03:21Z | 2026-09-29 | [Black Friday Sale NOW ON!](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849458702690712) |
 | 38 | 全面战争：三国 | 🟡 | `trainer-behind` | `25370317` | 2026-09-17T14:04:42Z | 2025-12-06 | [Black Friday Sale NOW ON!](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849458702690723) |
 | 39 | 龙之信条 2 | 🟢 | `quiet` | `26256634` | 2026-11-03T23:59:39Z | 2026-11-10 | [Cast your vote for the Steam Awards 202…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852987853) |
@@ -157,7 +157,7 @@
 | 78 | 模拟人生 4 | 🟢 | `quiet` | `25966929` | 2026-10-27T17:00:04Z | — | [Retirement Never Looked So Good](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849827110443386) |
 | 79 | 动物园之星 | 🟢 | `quiet` | `23333923` | 2026-05-28T14:00:02Z | 2020-12-16 | [Planet Zoo 2 - OUT NOW! 💚💚](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1846018067944132) |
 | 80 | 侏罗纪世界：进化 2 | 🟢 | `quiet` | `18857191` | 2025-06-19T10:00:04Z | 2023-05-11 | [Jurassic World Evolution 3 is 33% off!](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1835236783574267) |
-| 81 | 欧洲卡车模拟 2 | 🟡 | `recent-update` | `26765198` | 2026-11-18T18:10:44Z | — | [Iceland: Community Spotlight](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852986112) |
+| 81 | 欧洲卡车模拟 2 | 🟡 | `recent-update` | `26765198` | 2026-11-18T18:10:44Z | — | [Soul of Anatolia: Building Biomes with …](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852993391) |
 | 82 | 雪地奔驰 | 🟡 | `trainer-behind` | `26218478` | 2026-11-02T09:55:58Z | 2022-12-28 | [Driver's Diary of November](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852989632) |
 | 83 | 极限竞速：地平线 5 | 🟢 | `quiet` | `21856128` | 2026-02-17T15:57:39Z | — | [Reward Car Build - November 27th](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852990098) |
 | 84 | 神力科莎 | 🟢 | `quiet` | `14923034` | 2024-07-03T20:16:12Z | — | [Assetto Corsa EVO is OUT NOW in Steam E…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1789039014339855) |
