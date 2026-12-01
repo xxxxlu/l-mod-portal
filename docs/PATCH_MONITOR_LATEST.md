@@ -2,7 +2,7 @@
 
 <!-- radar-new-red: 0 -->
 
-- 巡检时间：`2026-11-30T11:10:31Z`（UTC）
+- 巡检时间：`2026-12-01T18:45:26Z`（UTC）
 - 范围：99 款带 Steam AppID 的游戏（非 Steam 游戏不巡检）
 - 规则：Steam 公共分支 build 发布时间 ≤ 14 天算「刚更新」；框架资料 `hooksExe` 为 true 才亮红；build ≤ 90 天且修改器早于它超过 1 天亮黄。公告只展示，不参与判定。
 - 没取到 build 信息的游戏，雷达字段保持上次的值不动；只是公告没取到的照常判定，公告标题和链接保留上次的值。
@@ -11,9 +11,9 @@
 
 | 🔴 红 | 🟡 黄 | 🟢 绿 | ⚪ 本次未取到 | 🚨 新变红 |
 |:---:|:---:|:---:|:---:|:---:|
-| 2 | 28 | 69 | 0 | 0 |
+| 2 | 30 | 67 | 0 | 0 |
 
-原因码：`recent-update-hooks` 2 · `recent-update` 15 · `trainer-behind` 13 · `quiet` 69
+原因码：`recent-update-hooks` 2 · `recent-update` 18 · `trainer-behind` 12 · `quiet` 67
 
 ## 🚨 新变红（0）
 
@@ -26,7 +26,7 @@
 | 60 | 杀手：暗杀世界 | `recent-update-hooks` | `26758069` | 2026-11-26T10:05:20Z | [Simple Mod Framework](https://github.com/atampy25/simple-mod-framework) |  |
 | 74 | 腐蚀 (本地自建服) | `recent-update-hooks` | `26898638` | 2026-11-25T03:24:10Z | [Oxide (uMod)](https://umod.org/games/rust) |  |
 
-## 🟡 黄灯（28）
+## 🟡 黄灯（30）
 
 | # | 游戏 | 原因 | Steam build | 发布时间 (UTC) | 修改器更新 | 框架 / hooksExe |
 |:---:|:---|:---|:---|:---|:---|:---|
@@ -35,17 +35,17 @@
 | 5 | 艾尔登法环 | `trainer-behind` | `25827938` | 2026-10-20T07:00:45Z | 2026-01-02 | [Mod Engine 2](https://github.com/soulsmods/ModEngine2) / `null` |
 | 8 | 幻兽帕鲁 | `trainer-behind` | `25246127` | 2026-09-15T03:01:22Z | 2026-07-10 | [UE4SS Experimental (Palworld)](https://steamcommunity.com/sharedfiles/filedetails/?id=3625223587) / `false` |
 | 15 | 骑马与砍杀 2：霸主 | `trainer-behind` | `26566465` | 2026-11-11T15:29:46Z | 2026-08-10 | [Harmony (Bannerlord.Harmony)](https://github.com/BUTR/Bannerlord.Harmony) / `false` |
-| 17 | 泰拉瑞亚 | `recent-update` | `26902183` | 2026-11-24T19:15:44Z | 2026-09-16 | [tModLoader](https://github.com/tModLoader/tModLoader) / `false` |
-| 18 | 霍格沃茨之遗 | `trainer-behind` | `26175237` | 2026-11-05T16:02:27Z | 2025-12-16 | — / `false` |
-| 21 | 英灵神殿 | `recent-update` | `26948984` | 2026-11-26T14:05:53Z | 2026-09-23 | [BepInExPack Valheim](https://github.com/BepInEx/BepInEx) / `false` |
+| 17 | 泰拉瑞亚 | `recent-update` | `27049944` | 2026-12-01T15:50:01Z | 2026-09-16 | [tModLoader](https://github.com/tModLoader/tModLoader) / `false` |
+| 18 | 霍格沃茨之遗 | `recent-update` | `26707981` | 2026-12-01T16:02:05Z | 2025-12-16 | — / `false` |
+| 21 | 英灵神殿 | `recent-update` | `27032906` | 2026-11-30T14:52:09Z | 2026-09-23 | [BepInExPack Valheim](https://github.com/BepInEx/BepInEx) / `false` |
 | 24 | 消逝的光芒 2 | `recent-update` | `26889205` | 2026-11-25T13:00:57Z | 2026-10-22 | — / `false` |
-| 30 | 幸福工厂 | `recent-update` | `26728002` | 2026-11-18T16:22:51Z | 2026-06-07 | [Satisfactory Mod Loader (SML)](https://docs.ficsit.app/satisfactory-modding/latest/) / `false` |
+| 30 | 幸福工厂 | `recent-update` | `27064678` | 2026-12-01T18:19:46Z | 2026-06-07 | [Satisfactory Mod Loader (SML)](https://docs.ficsit.app/satisfactory-modding/latest/) / `false` |
 | 31 | 异星工厂 | `recent-update` | `26700955` | 2026-11-23T14:36:23Z | — | — / `false` |
 | 32 | 城市：天际线 | `recent-update` | `25432556` | 2026-11-24T08:59:00Z | — | — / `false` |
 | 33 | 文明 6 | `recent-update` | `26595377` | 2026-11-19T18:59:18Z | 2022-12-22 | — / `false` |
 | 34 | 十字军之王 3 | `recent-update` | `26785313` | 2026-11-19T14:45:41Z | 2026-11-26 | — / `false` |
 | 35 | 钢铁雄心 4 | `recent-update` | `26921304` | 2026-11-26T12:59:45Z | 2026-06-14 | — / `false` |
-| 36 | 群星 | `recent-update` | `26639410` | 2026-11-23T13:55:42Z | 2026-06-26 | — / `false` |
+| 36 | 群星 | `recent-update` | `26940520` | 2026-12-01T08:59:18Z | 2026-06-26 | — / `false` |
 | 37 | 全面战争：战锤 3 | `recent-update` | `26810549` | 2026-11-20T12:03:21Z | 2026-09-29 | — / `false` |
 | 38 | 全面战争：三国 | `trainer-behind` | `25370317` | 2026-09-17T14:04:42Z | 2025-12-06 | — / `false` |
 | 54 | 毁灭战士：永恒 | `trainer-behind` | `25216728` | 2026-09-17T15:08:34Z | 2021-10-29 | — / `false` |
@@ -53,7 +53,9 @@
 | 67 | 无人深空 | `recent-update` | `26924890` | 2026-11-25T15:50:47Z | 2026-09-13 | — / `false` |
 | 68 | 异星探险家 | `trainer-behind` | `25599237` | 2026-10-14T16:49:53Z | 2021-04-07 | [AstroModLoader Classic](https://github.com/atenfyr/AstroModLoader-Classic) / `false` |
 | 72 | 七日杀 | `trainer-behind` | `26309840` | 2026-11-02T17:00:28Z | 2026-10-06 | — / `false` |
+| 75 | 流放者柯南 | `recent-update` | `27040835` | 2026-12-01T15:05:22Z | — | — / `false` |
 | 76 | 中世纪王朝 | `trainer-behind` | `26431490` | 2026-11-10T13:56:03Z | 2026-06-25 | [Medieval Dynasty Mod Loader (MDML)](https://www.nexusmods.com/medievaldynasty/mods/30) / `null` |
+| 78 | 模拟人生 4 | `recent-update` | `26583607` | 2026-12-01T17:55:35Z | — | — / `false` |
 | 81 | 欧洲卡车模拟 2 | `recent-update` | `26765198` | 2026-11-18T18:10:44Z | — | — / `false` |
 | 82 | 雪地奔驰 | `trainer-behind` | `26218478` | 2026-11-02T09:55:58Z | 2022-12-28 | — / `false` |
 | 85 | BeamNG.drive | `recent-update` | `26758896` | 2026-11-19T09:04:14Z | — | — / `false` |
@@ -63,9 +65,9 @@
 
 无。
 
-## 🟢 绿灯（69）
+## 🟢 绿灯（67）
 
-#1 赛博朋克 2077、#2 黑神话：悟空、#6 上古卷轴 5：天际重制版、#7 辐射 4、#9 星空、#10 侠盗猎车手 5、#11 荒野大镖客：救赎 2、#12 怪物猎人：世界、#13 只狼：影逝二度、#14 生化危机 4 重制版、#16 星露谷物语、#19 深海迷航、#20 黑暗之魂 3、#22 生化危机 8：村庄、#23 消逝的光芒、#25 辐射：新维加斯、#26 边缘世界、#27 僵尸毁灭工程、#28 森林、#29 森林之子、#39 龙之信条 2、#40 装甲核心 6：境界天火、#41 对马岛之魂：导演剪辑版、#42 战神 4、#43 漫威蜘蛛侠：重制版、#44 地平线：零之曙光、#45 往日不再、#46 死亡搁浅：导演剪辑版、#47 底特律：化身为人、#48 天国：拯救、#49 骑马与砍杀：战团、#50 潜行者：切尔诺贝利的阴影、#51 地铁：离去、#52 控制：终极版、#55 无主之地 3、#56 无主之地 2、#57 生化奇兵：无限、#58 羞辱 2、#59 掠食、#61 刺客信条：奥德赛、#63 刺客信条：起源、#64 孤岛惊魂 5、#65 孤岛惊魂 6、#66 看门狗 2、#69 木筏求生、#70 禁闭求生、#71 丛林地狱、#73 方舟：生存进化、#75 流放者柯南、#77 剑士、#78 模拟人生 4、#79 动物园之星、#80 侏罗纪世界：进化 2、#83 极限竞速：地平线 5、#84 神力科莎、#86 女神异闻录 5 皇家版、#87 女神异闻录 3 重制版、#88 最终幻想 7 重制版、#89 最终幻想 16、#91 破晓传说、#92 人中之龙 8、#93 人中之龙 7、#94 星球大战绝地：幸存者、#95 星球大战绝地：陨落的武士团、#96 死亡空间：重制版、#97 死亡细胞、#98 黑帝斯、#99 空洞骑士、#100 杀戮尖塔
+#1 赛博朋克 2077、#2 黑神话：悟空、#6 上古卷轴 5：天际重制版、#7 辐射 4、#9 星空、#10 侠盗猎车手 5、#11 荒野大镖客：救赎 2、#12 怪物猎人：世界、#13 只狼：影逝二度、#14 生化危机 4 重制版、#16 星露谷物语、#19 深海迷航、#20 黑暗之魂 3、#22 生化危机 8：村庄、#23 消逝的光芒、#25 辐射：新维加斯、#26 边缘世界、#27 僵尸毁灭工程、#28 森林、#29 森林之子、#39 龙之信条 2、#40 装甲核心 6：境界天火、#41 对马岛之魂：导演剪辑版、#42 战神 4、#43 漫威蜘蛛侠：重制版、#44 地平线：零之曙光、#45 往日不再、#46 死亡搁浅：导演剪辑版、#47 底特律：化身为人、#48 天国：拯救、#49 骑马与砍杀：战团、#50 潜行者：切尔诺贝利的阴影、#51 地铁：离去、#52 控制：终极版、#55 无主之地 3、#56 无主之地 2、#57 生化奇兵：无限、#58 羞辱 2、#59 掠食、#61 刺客信条：奥德赛、#63 刺客信条：起源、#64 孤岛惊魂 5、#65 孤岛惊魂 6、#66 看门狗 2、#69 木筏求生、#70 禁闭求生、#71 丛林地狱、#73 方舟：生存进化、#77 剑士、#79 动物园之星、#80 侏罗纪世界：进化 2、#83 极限竞速：地平线 5、#84 神力科莎、#86 女神异闻录 5 皇家版、#87 女神异闻录 3 重制版、#88 最终幻想 7 重制版、#89 最终幻想 16、#91 破晓传说、#92 人中之龙 8、#93 人中之龙 7、#94 星球大战绝地：幸存者、#95 星球大战绝地：陨落的武士团、#96 死亡空间：重制版、#97 死亡细胞、#98 黑帝斯、#99 空洞骑士、#100 杀戮尖塔
 
 ## 🧩 框架资料
 
@@ -93,26 +95,26 @@
 | 14 | 生化危机 4 重制版 | 🟢 | `quiet` | `22377325` | 2026-03-31T01:02:33Z | 2026-02-04 | [Resident Evil Veronica Store Page now o…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1834602721197786) |
 | 15 | 骑马与砍杀 2：霸主 | 🟡 | `trainer-behind` | `26566465` | 2026-11-11T15:29:46Z | 2026-08-10 | [WS Modding Competition - Vote Now!](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852995799) |
 | 16 | 星露谷物语 | 🟢 | `quiet` | `16826371` | 2024-12-22T00:19:35Z | 2024-04-07 | [Stardew Valley Merchandise Spotlight](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849827110433709) |
-| 17 | 泰拉瑞亚 | 🟡 | `recent-update` | `26902183` | 2026-11-24T19:15:44Z | 2026-09-16 | [Terraria State of the Game - November 2…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852986815) |
-| 18 | 霍格沃茨之遗 | 🟡 | `trainer-behind` | `26175237` | 2026-11-05T16:02:27Z | 2025-12-16 | [WB Games Celebrates Black Friday Saving…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849827110443178) |
+| 17 | 泰拉瑞亚 | 🟡 | `recent-update` | `27049944` | 2026-12-01T15:50:01Z | 2026-09-16 | [Terraria State of the Game - November 2…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852986815) |
+| 18 | 霍格沃茨之遗 | 🟡 | `recent-update` | `26707981` | 2026-12-01T16:02:05Z | 2025-12-16 | [Hogwarts Legacy PC Patch – December 1st…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460853004059) |
 | 19 | 深海迷航 | 🟢 | `quiet` | `20241558` | 2025-10-03T21:32:59Z | 2021-05-12 | [Subnautica Free Weekend & Series Sale](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1828894815555876) |
 | 20 | 黑暗之魂 3 | 🟢 | `quiet` | `10167187` | 2023-01-12T09:00:58Z | 2023-01-15 | [ELDEN RING NIGHTREIGN - Official Pre-Or…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1791580425958667) |
-| 21 | 英灵神殿 | 🟡 | `recent-update` | `26948984` | 2026-11-26T14:05:53Z | 2026-09-23 | [Hotfix 1.0.31](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852985647) |
+| 21 | 英灵神殿 | 🟡 | `recent-update` | `27032906` | 2026-11-30T14:52:09Z | 2026-09-23 | [Hotfix 1.0.32](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852999237) |
 | 22 | 生化危机 8：村庄 | 🟢 | `quiet` | `22373341` | 2026-03-31T01:03:35Z | 2026-02-04 | [Resident Evil Veronica Store Page now o…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1834602721197803) |
 | 23 | 消逝的光芒 | 🟢 | `quiet` | `24076292` | 2026-07-07T12:09:25Z | 2022-09-02 | [Steam Halloween Sale X Dying Light now …](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1847286114046170) |
-| 24 | 消逝的光芒 2 | 🟡 | `recent-update` | `26889205` | 2026-11-25T13:00:57Z | 2026-10-22 | [CLAIM YOUR REWARDS Halloween Showdown 2…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849458702689537) |
-| 25 | 辐射：新维加斯 | 🟢 | `quiet` | `1510068` | 2018-05-08T22:34:07Z | — | [Fallout Discounted for Steam Holiday De…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1478591738298709850) |
+| 24 | 消逝的光芒 2 | 🟡 | `recent-update` | `26889205` | 2026-11-25T13:00:57Z | 2026-10-22 | [Nominate Dying Light 2 for the "Labor o…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852999444) |
+| 25 | 辐射：新维加斯 | 🟢 | `quiet` | `1510068` | 2018-05-08T22:34:07Z | — | [Fallout Discounted for Steam Holiday De…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/3819571572127262350) |
 | 26 | 边缘世界 | 🟢 | `quiet` | `23969874` | 2026-06-30T17:12:35Z | — | [Bundle up with the RimWorld winter coll…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852991371) |
-| 27 | 僵尸毁灭工程 | 🟢 | `quiet` | `26486631` | 2026-11-09T14:03:25Z | — | [42.22.2 STABLE Released](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1848664643355564) |
+| 27 | 僵尸毁灭工程 | 🟢 | `quiet` | `26486631` | 2026-11-09T14:03:25Z | — | [42.23.0 Pre-Release](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852999664) |
 | 28 | 森林 | 🟢 | `quiet` | `20229486` | 2025-10-03T17:00:09Z | — | [Unity security update](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1811772772517783) |
 | 29 | 森林之子 | 🟢 | `quiet` | `20228174` | 2025-10-03T18:44:52Z | 2024-05-15 | [Unity security update](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1811772772517758) |
-| 30 | 幸福工厂 | 🟡 | `recent-update` | `26728002` | 2026-11-18T16:22:51Z | 2026-06-07 | [Satisfactory Update v1.2.5.1](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849827110424942) |
+| 30 | 幸福工厂 | 🟡 | `recent-update` | `27064678` | 2026-12-01T18:19:46Z | 2026-06-07 | [FICS*MAS 2026 available now!](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460853004625) |
 | 31 | 异星工厂 | 🟡 | `recent-update` | `26700955` | 2026-11-23T14:36:23Z | — | [Factorio 2.1.25 released as stable](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849827110441907) |
 | 32 | 城市：天际线 | 🟡 | `recent-update` | `25432556` | 2026-11-24T08:59:00Z | — | [Estates & Escapes is out now!](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849827110445409) |
 | 33 | 文明 6 | 🟡 | `recent-update` | `26595377` | 2026-11-19T18:59:18Z | 2022-12-22 | [Black Friday Deals on the Best of 2K.*](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849827110443060) |
 | 34 | 十字军之王 3 | 🟡 | `recent-update` | `26785313` | 2026-11-19T14:45:41Z | 2026-11-26 | [Update 1.21.0.3](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849827110428649) |
-| 35 | 钢铁雄心 4 | 🟡 | `recent-update` | `26921304` | 2026-11-26T12:59:45Z | 2026-06-14 | [The Steam Awards are here!](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852989742) |
-| 36 | 群星 | 🟡 | `recent-update` | `26639410` | 2026-11-23T13:55:42Z | 2026-06-26 | [Nominate Stellaris for the 'Labor of Lo…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852993194) |
+| 35 | 钢铁雄心 4 | 🟡 | `recent-update` | `26921304` | 2026-11-26T12:59:45Z | 2026-06-14 | [HOI IV: The Price of Peace \| Dev Corner…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460853003561) |
+| 36 | 群星 | 🟡 | `recent-update` | `26940520` | 2026-12-01T08:59:18Z | 2026-06-26 | [Stellaris 4.6.1 Patch Released (25d2)](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460853003713) |
 | 37 | 全面战争：战锤 3 | 🟡 | `recent-update` | `26810549` | 2026-11-20T12:03:21Z | 2026-09-29 | [Black Friday Sale NOW ON!](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849458702690712) |
 | 38 | 全面战争：三国 | 🟡 | `trainer-behind` | `25370317` | 2026-09-17T14:04:42Z | 2025-12-06 | [Black Friday Sale NOW ON!](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849458702690723) |
 | 39 | 龙之信条 2 | 🟢 | `quiet` | `26256634` | 2026-11-03T23:59:39Z | 2026-11-10 | [Cast your vote for the Steam Awards 202…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852987853) |
@@ -143,20 +145,20 @@
 | 65 | 孤岛惊魂 6 | 🟢 | `quiet` | `11359732` | 2023-07-27T07:14:53Z | 2023-02-18 | [Celebrating Ubi40 w/ @MCFixer [STREAM R…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1844751498223771) |
 | 66 | 看门狗 2 | 🟢 | `quiet` | `11638094` | 2023-07-06T09:06:31Z | 2020-07-17 | [Achievements Unlocked for Watch Dogs 2](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1790848102593482) |
 | 67 | 无人深空 | 🟡 | `recent-update` | `26924890` | 2026-11-25T15:50:47Z | 2026-09-13 | [5 Labor of Love nominations without a w…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852981401) |
-| 68 | 异星探险家 | 🟡 | `trainer-behind` | `25599237` | 2026-10-14T16:49:53Z | 2021-04-07 | [Patch 1.45.1](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1846651706674984) |
+| 68 | 异星探险家 | 🟡 | `trainer-behind` | `25599237` | 2026-10-14T16:49:53Z | 2021-04-07 | [The Anniversary Update Launches Decembe…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460853004268) |
 | 69 | 木筏求生 | 🟢 | `quiet` | `22312909` | 2026-03-12T15:13:21Z | — | [Raft 1.1.01 Hotfix](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1826992588592889) |
 | 70 | 禁闭求生 | 🟢 | `quiet` | `18247588` | 2025-05-12T17:02:33Z | 2024-05-15 | [Grounded 2 Update: The Toxic Tangle – A…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1822556746169741) |
 | 71 | 丛林地狱 | 🟢 | `quiet` | `21698250` | 2026-02-04T09:47:57Z | 2021-02-05 | [12 million survivors in Green Hell - Th…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1831432155577478) |
 | 72 | 七日杀 | 🟡 | `trainer-behind` | `26309840` | 2026-11-02T17:00:28Z | 2026-10-06 | [Developer Update: Bandits Are Coming in…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849458702694760) |
 | 73 | 方舟：生存进化 | 🟢 | `quiet` | `21291776` | 2025-12-23T16:19:47Z | 2020-11-26 | [ARK Franchise Sale!](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1837955055357193) |
 | 74 | 腐蚀 (本地自建服) | 🔴 | `recent-update-hooks` | `26898638` | 2026-11-25T03:24:10Z | — | [PRINTED AND POLISHED](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1848664643342609) |
-| 75 | 流放者柯南 | 🟢 | `quiet` | `26668213` | 2026-11-15T13:05:25Z | — | [Nominate Conan Exiles Enhanced for Labo…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852989787) |
+| 75 | 流放者柯南 | 🟡 | `recent-update` | `27040835` | 2026-12-01T15:05:22Z | — | [New in the Bazaar: The City of Sorcerers](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460853003892) |
 | 76 | 中世纪王朝 | 🟡 | `trainer-behind` | `26431490` | 2026-11-10T13:56:03Z | 2026-06-25 | [Steam Awards Nominations!](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849827110442633) |
 | 77 | 剑士 | 🟢 | `quiet` | `13871665` | 2024-04-01T16:47:52Z | — | [Community Update: 3 Million Copies Sold](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1833334318577664) |
-| 78 | 模拟人生 4 | 🟢 | `quiet` | `25966929` | 2026-10-27T17:00:04Z | — | [Retirement Never Looked So Good](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849827110443386) |
+| 78 | 模拟人生 4 | 🟡 | `recent-update` | `26583607` | 2026-12-01T17:55:35Z | — | [Wrapping Up 2026](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460853004607) |
 | 79 | 动物园之星 | 🟢 | `quiet` | `23333923` | 2026-05-28T14:00:02Z | 2020-12-16 | [Planet Zoo 2 - OUT NOW! 💚💚](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1846018067944132) |
 | 80 | 侏罗纪世界：进化 2 | 🟢 | `quiet` | `18857191` | 2025-06-19T10:00:04Z | 2023-05-11 | [Jurassic World Evolution 3 is 33% off!](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1835236783574267) |
-| 81 | 欧洲卡车模拟 2 | 🟡 | `recent-update` | `26765198` | 2026-11-18T18:10:44Z | — | [Think Before You MOD](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852995983) |
+| 81 | 欧洲卡车模拟 2 | 🟡 | `recent-update` | `26765198` | 2026-11-18T18:10:44Z | — | [Community Spotlight: Coaches](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460853004019) |
 | 82 | 雪地奔驰 | 🟡 | `trainer-behind` | `26218478` | 2026-11-02T09:55:58Z | 2022-12-28 | [Driver's Diary of November](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852989632) |
 | 83 | 极限竞速：地平线 5 | 🟢 | `quiet` | `21856128` | 2026-02-17T15:57:39Z | — | [Reward Car Build - November 27th](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852990098) |
 | 84 | 神力科莎 | 🟢 | `quiet` | `14923034` | 2024-07-03T20:16:12Z | — | [Assetto Corsa EVO is OUT NOW in Steam E…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1789039014339855) |
@@ -167,8 +169,8 @@
 | 89 | 最终幻想 16 | 🟢 | `quiet` | `17373708` | 2025-03-04T03:09:09Z | 2024-09-17 | [SQUARE ENIX Publisher Sale 2026](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1826992588604014) |
 | 90 | 尼尔：机械纪元 | 🟡 | `trainer-behind` | `26534214` | 2026-11-09T08:06:56Z | 2021-03-24 | [Bug Fix Notice](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1848664643354633) |
 | 91 | 破晓传说 | 🟢 | `quiet` | `12823607` | 2023-12-12T01:00:21Z | 2024-02-22 | [Tales of Eternia Remastered is now avai…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1846651706689775) |
-| 92 | 人中之龙 8 | 🟢 | `quiet` | `17233673` | 2025-03-24T19:02:31Z | 2024-02-27 | [Save Up to 80% Off on Like a Dragon & Y…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849458702690862) |
-| 93 | 人中之龙 7 | 🟢 | `quiet` | `7362542` | 2021-09-21T01:00:26Z | 2020-11-13 | [Save Up to 80% Off on Like a Dragon & Y…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849458702690848) |
+| 92 | 人中之龙 8 | 🟢 | `quiet` | `17233673` | 2025-03-24T19:02:31Z | 2024-02-27 | [Yakuza Kiwami 3 & Dark Ties is Now Avai…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1824644522840923) |
+| 93 | 人中之龙 7 | 🟢 | `quiet` | `7362542` | 2021-09-21T01:00:26Z | 2020-11-13 | [Yakuza Kiwami 3 & Dark Ties is Now Avai…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1824644522840924) |
 | 94 | 星球大战绝地：幸存者 | 🟢 | `quiet` | `15643690` | 2024-09-12T14:00:39Z | 2025-06-09 | [Members get full access to 2 Star Wars™…](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1819386365102514) |
 | 95 | 星球大战绝地：陨落的武士团 | 🟢 | `quiet` | `10360016` | 2023-01-31T12:09:17Z | 2019-11-18 | [May the 4th be with you](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1798454487642670) |
 | 96 | 死亡空间：重制版 | 🟢 | `quiet` | `10602756` | 2023-02-27T16:08:18Z | 2023-01-30 | [Battlefield 2042 \| Dead Space](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/5842939267353603796) |
