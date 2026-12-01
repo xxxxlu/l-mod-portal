@@ -63,7 +63,7 @@
 | 字段 | 说明 |
 |---|---|
 | `compatibilityStatus` | `red` / `yellow` / `green` |
-| `radarReason` | `recent-update-hooks` / `recent-update` / `trainer-behind` / `quiet`（雷达页按它出 8 种语言文案） |
+| `radarReason` | `recent-update-hooks` / `recent-update` / `trainer-behind` / `quiet`（雷达页按它出三种语言文案） |
 | `radarStatusText` | 上表的四句简体中文 |
 | `steamBuildId` | 字符串 |
 | `steamBuildUpdatedAt` | Steam 当前 build 的发布时间，ISO 8601 UTC，带 `Z` |
@@ -81,7 +81,7 @@
 ### 同时生成 `public/radar_status.json`（给 Cloudflare Functions 读）
 
 带 `--update-radar` 写完 data.js 后，脚本按 `GAMES_DATA` 再生成一份 `public/radar_status.json`（约 80 KB）：
-AI 助手（`/api/v1/ai/*`）、`/api/v1/radar/*`、`/api/v1/games*` 等 Functions 通过 `env.ASSETS.fetch` 读它，
+`/api/v1/catalog`、`/api/v1/radar/*`、`/api/v1/games*` 等 Functions 通过 `env.ASSETS.fetch` 读它，
 不再读 D1 `games` 表里的旧雷达列，也不在 Function 里解析 1.4 MB 的 data.js（免费版 CPU 不够）。
 
 - 内容是 data.js 的投影，**不重新判定**：只收带 `steamAppId` 且有 v2 `radarReason` 的游戏，

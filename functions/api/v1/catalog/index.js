@@ -18,6 +18,9 @@ import {
 } from './_game_doc.js';
 
 const REMOVE_PATHS = LIST_OMITTED_FIELDS.map(f => `'$.${f}'`).join(', ');
+// 列表每一项的形状版本，拼进 ETag。改了列表返回的字段就 +1：否则 ETag 不变，浏览器会一直 304 复用旧形状的响应。
+// l2（2026-12 批 1）：每项多了 trainerUpdatedAt（首页卡片显示修改器最后更新日期）。
+const LIST_SHAPE = 'l2';
 
 export async function onRequestGet(context) {
   const { request, env } = context;
@@ -31,7 +34,7 @@ export async function onRequestGet(context) {
     const [version, radarStatus, trainers] = await Promise.all([
       readCatalogVersion(db), loadRadarStatus(context), loadTrainers(context)
     ]);
-    const etag = catalogEtag(version, radarStatus, trainers);
+    const etag = catalogEtag(version, radarStatus, trainers, LIST_SHAPE);
     const headers = {
       ...PUBLIC_CORS_HEADERS,
       'Content-Type': 'application/json; charset=utf-8',

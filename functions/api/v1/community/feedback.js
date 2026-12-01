@@ -1,9 +1,10 @@
 /**
  * Cloudflare Pages Function: /api/v1/community/feedback
- * Player bug reports & mod feedback endpoint with authenticated user association
+ * 玩家匿名反馈（指令失效、链接坏了、页面信息有误）。
+ *
+ * 前台账号已下线（2026-12 批 1）：不再接收、也不再绑定 user_id / 邮箱 / 昵称，
+ * 一律记为匿名「单机玩家」。表里的 user_id / player_email 列保留（不写迁移），新记录写 NULL。
  */
-
-import { extractUserToken, verifyUserJwt, getPlayerJwtSecret } from '../auth/_crypto.js';
 
 export async function onRequestPost(context) {
   const { request, env } = context;
@@ -25,23 +26,7 @@ export async function onRequestPost(context) {
     const sanitizedCategory = ['bug_report', 'mod_request', 'comment'].includes(category) ? category : 'bug_report';
     const sanitizedContent = content.trim().slice(0, 1000);
     
-    let userId = body.user_id ? String(body.user_id).slice(0, 64) : null;
-    let playerEmail = body.player_email ? String(body.player_email).slice(0, 128) : null;
-    let nickname = (body.player_nickname || '').trim().slice(0, 50);
-
-    // If request contains player JWT token, automatically bind verified user profile
-    const token = extractUserToken(request);
-    if (token) {
-      const secret = getPlayerJwtSecret(env);
-      const auth = await verifyUserJwt(token, secret);
-      if (auth.valid && auth.payload) {
-        userId = auth.payload.id || auth.payload.sub || userId;
-        playerEmail = auth.payload.email || playerEmail;
-        if (!nickname) nickname = auth.payload.nickname || '认证玩家';
-      }
-    }
-
-    if (!nickname) nickname = '单机玩家';
+    const nickname = '单机玩家';
 
     if (db) {
       await db.prepare(
@@ -54,8 +39,8 @@ export async function onRequestPost(context) {
         sanitizedContent,
         nickname,
         country,
-        userId,
-        playerEmail
+        null,
+        null
       ).run();
 
       return new Response(JSON.stringify({
@@ -63,7 +48,6 @@ export async function onRequestPost(context) {
         message: 'success',
         data: {
           submitted: true,
-          user_id: userId,
           notice: '感谢反馈！老L智库运维中台已实时收录排查。'
         }
       }), {

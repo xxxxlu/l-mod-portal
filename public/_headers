@@ -20,22 +20,27 @@
   Cache-Control: public, max-age=31536000, immutable
 /*.png
   Cache-Control: public, max-age=31536000, immutable
+/*.webp
+  Cache-Control: public, max-age=31536000, immutable
 /*.svg
   Cache-Control: public, max-age=31536000, immutable
 /*.ico
   Cache-Control: public, max-age=31536000, immutable
-/social_distribution/*
-  Cache-Control: public, max-age=31536000, immutable
 
-# 3. Core Database Bundle & AI Copilot Script
+# 3. Page scripts & the generated Tailwind CSS
+#    Pages load them with ?v=<content hash>, which this script stamps on every run (stamp_asset_versions),
+#    so a changed file always gets a new URL; the day-long cache only ever serves the current content.
+/js/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/css/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# 4. Fallback game snapshot (loaded only when /api/v1/catalog is unreachable)
 /data.js
   Cache-Control: public, max-age=0, must-revalidate
   X-Content-Type-Options: nosniff
-/ai_copilot.js
-  Cache-Control: public, max-age=0, must-revalidate
-  X-Content-Type-Options: nosniff
 
-# 4. Global Security & CORS for all paths
+# 5. Global Security & CORS for all paths
 #    Access-Control-Allow-Origin lives here only: Cloudflare Pages joins a header set by two matching rules
 #    with a comma ("*, *"), which browsers reject, so per-path rules above must not repeat it.
 /*

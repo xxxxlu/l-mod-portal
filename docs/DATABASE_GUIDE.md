@@ -16,10 +16,10 @@
                                               └─ system_settings.catalog_version +1（接口缓存按它失效）
 
 网站（index.html / radar.html）
-  1. 先用 data.js 快照渲染（不等网络）
-  2. GET /api/v1/catalog        轻字段目录 → 有变化才重画
-  3. 进详情 GET /api/v1/catalog/:id   整份数据 → 有变化才重画
-  接口拿不到（GitHub Pages 跨域失败、断网、8 秒超时）就一直用快照。
+  1. GET /api/v1/catalog        轻字段目录（带雷达字段、修改器有无和更新日期）→ 渲染首页 / 雷达页
+  2. 进详情 GET /api/v1/catalog/:id   这一款的整份数据
+  接口拿不到（GitHub Pages 跨域失败、断网、8 秒超时）才加载 data.js 快照，之后都用它。
+  （2026-12 批 1 以前是「先用 data.js 渲染、再问接口」，首屏两份都要下。）
 
 GitHub Pages（xxxxlu.github.io）跨域调 https://lmod-vault.pages.dev；Cloudflare Pages 上同源调。
 ```
@@ -39,7 +39,7 @@ GitHub Pages（xxxxlu.github.io）跨域调 https://lmod-vault.pages.dev；Cloud
 |---|---|---|
 | `games.raw_json` | 整份游戏文档，**唯一真源** | 后台保存 |
 | `games` 的平铺列（`title`、`rank`、`titles_json`、`pitfall_note` …） | 从 `raw_json` 算出来的，给搜索和旧接口用 | 后台保存时重算 |
-| `console_commands` / `scenario_bundles` | 派生索引，给 AI 助手和 `/api/v1/games/:id/commands`、`bundles`、`download` 用 | 后台保存时按游戏整组重建，**别直接改** |
+| `console_commands` / `scenario_bundles` | 派生索引，给 `/api/v1/games/:id/commands`、`bundles`、`download` 用 | 后台保存时按游戏整组重建，**别直接改** |
 | `games.is_hidden` | 隐藏（代替删除）：前台、目录、旧的公开接口都不返回 | 后台「隐藏 / 恢复显示」 |
 | `games.content_rev` | 乐观锁：两个人同时改，后保存的那个会收到「已被别人改过」 | 每次保存 +1 |
 | `game_doc_revisions` | 每次保存前的旧版本，编辑器「历史版本」能载入 | 后台保存 |
@@ -48,15 +48,15 @@ GitHub Pages（xxxxlu.github.io）跨域调 https://lmod-vault.pages.dev；Cloud
 
 `is_hidden`、`content_rev`、`game_doc_revisions`、`catalog_version` 来自 `database/migration_v5_game_docs.sql`。
 
-**为什么派生表留着、不改成只读 `raw_json`**：AI 助手（`ai/chat.js`、`ai/context.js`）、
-`games/:id/commands|bundles|download`、`meta/version` 和站长后台的几个接口都按行查它们；改成每次请求解析 `raw_json`
-会在免费版 10ms CPU 限额里吃紧，也要改一批 AI 文件。所以保留成索引，保存时在同一个事务里从 `raw_json` 重建，内容永远一致。
+**为什么派生表留着、不改成只读 `raw_json`**：`games/:id/commands|bundles|download`、`meta/version`
+和站长后台的几个接口都按行查它们；改成每次请求解析 `raw_json` 会在免费版 10ms CPU 限额里吃紧。
+所以保留成索引，保存时在同一个事务里从 `raw_json` 重建，内容永远一致。（网站上的 AI 助手 2026-12 已下线，它以前也读这两张表。）
 
 ## 三、铁律
 
 - ⛔ **绝不 `DELETE FROM games`，也不 `INSERT OR REPLACE INTO games`。** `user_favorites`、`user_radar_subscriptions`
   对 `games(id)` 是 `ON DELETE CASCADE`，删一行（REPLACE 也是先删再插）就连带删掉所有用户对这款游戏的收藏和订阅。
-  不要的游戏用「隐藏」。
+  不要的游戏用「隐藏」。（2026-12 批 1 起前台没有账号了，收藏改存在访客浏览器里；这些表和旧数据都留着，规则不变。）
 - 写线上 D1（迁移、导入、手工 SQL）之前：先问站长 → 整库备份 → 本地演练 → 再执行（第七节）。
 - 游戏文案不写「实测 / 亲测 / 100% / 零风险 / 防封 / 完美兼容」这类说法。后台保存时会校验：
   新写进去的这类说法直接拦下（错误），库里原有的只提示（警告）；「一键 / 绝对 / 神器」这类夸张词只提示。
@@ -70,19 +70,19 @@ GitHub Pages（xxxxlu.github.io）跨域调 https://lmod-vault.pages.dev；Cloud
   保存后 `catalog_version` +1，公开接口的缓存随之失效，前台刷新就是新内容。
 - 不要的游戏只隐藏（`games.is_hidden = 1`），不删行：用户的收藏和订阅都还在。
 - 新游戏的雷达字段要等下一次导出快照 + 雷达定时任务才有；修改器字段按 `trainers.json` 算。
-- AI 助手的游戏别名表（`build_game_aliases.py`）跟着快照走，改了标题 / 别名要等下一次导出快照才进 AI。
+- 游戏别名（`aliases` 字段）网站搜索直接用；改了别名跑 `python3 scripts/check_game_aliases.py` 查有没有一个别名指向两款游戏。
 - `_game_doc.js`、`trainers/_store.js`、`functions/api/_radar_status.js` 三个模块后台也在用：改它们的导出名或行为时，
   在 PR 里写清楚，站长那边要同步。
 
 ## 五、发版：把 D1 的改动带进快照
 
-`data.js` 快照还要用（先渲染、GitHub Pages 兜底、定时任务读写、AI 别名表），所以发版前从 D1 导一次：
+`data.js` 快照还要用（接口不通时兜底、定时任务读写），所以发版前从 D1 导一次：
 
 ```bash
 # 只执行 SELECT；--remote 用的是本机的 Cloudflare 登录，照样先问站长
 python3 scripts/export_d1_snapshot.py --remote --dry-run   # 先看会改什么（新增 / 隐藏 / 哪些游戏哪些字段变了）
 python3 scripts/export_d1_snapshot.py --remote             # 只替换 data.js 的 GAMES_DATA 一段，并重写 radar_status.json
-python3 scripts/build_game_aliases.py
+python3 scripts/check_game_aliases.py
 python3 scripts/build_prod.py && python3 scripts/verify_deployment.py && python3 scripts/verify_i18n_dual_pages.py
 ```
 

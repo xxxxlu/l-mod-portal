@@ -112,6 +112,7 @@ python3 scripts/pipeline_gate.py <game_id>
 
 ### 3.2 发布文案
 `render_cards_png.py` 同时生成小红书 / B 站发布文案和运营手册，写到 `private/social_ops/`（不进仓库）。发布排期、首评话术等运营资料不放在公开仓库里。
+卡片 PNG（`private/social_ops/social_distribution/`）和 HTML 预览（`private/social_ops/social_matrix/`）也一样：2026-12 批 1 起网站上不再有「社媒卡片」入口，社媒物料一律不进仓库、不随站点发布。
 
 ### 3.3 自动化出图作业
 ```bash

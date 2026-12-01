@@ -6,7 +6,8 @@ L-MOD Vault 社交矩阵工业级自动化生成引擎 (v1.0)
 1. 发布文案过一遍平台用词替换（只换说法，不许换出没做过的承诺）；
 2. 从游戏数据抽取并组装「小红书 5 联图卡片数据」与「B站动态专栏文案」；
    数据优先读 src/data/games_top100.json（本地未入库），没有就只读 public/data.js 的 GAMES_DATA；
-3. 输出 HTML 预览页面 (3:4 比例) 与剪贴板文案，只写 public/social_matrix/<id>_social_cards.html；
+3. 输出 HTML 预览页面 (3:4 比例) 与剪贴板文案，只写 private/social_ops/social_matrix/<id>_social_cards.html
+   （运营资料，不进仓库、不随站点发布；2026-12 批 1 以前写 public/social_matrix/）；
 4. 口径与 scripts/render_cards_png.py 文件头一致：不写实测 / 已校验 / 零封号 / 秒推网盘 / 连夜更新。
 """
 
@@ -20,7 +21,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_PATH = BASE_DIR / "src" / "data" / "games_top100.json"
 DATA_JS_PATH = BASE_DIR / "public" / "data.js"
-OUTPUT_DIR = BASE_DIR / "public" / "social_matrix"
+OUTPUT_DIR = BASE_DIR / "private" / "social_ops" / "social_matrix"
 FLAGSHIP_IDS = ["cyberpunk-2077", "black-myth-wukong", "witcher-3", "baldurs-gate-3",
                 "elden-ring", "skyrim-se", "fallout-4"]
 NOTE_BADGE = "老L整理 · 未逐条实测"

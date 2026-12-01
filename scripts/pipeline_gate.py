@@ -19,9 +19,9 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = BASE_DIR / "scripts"
 DATA_PATH = BASE_DIR / "src" / "data" / "games_top100.json"
-DIST_DIR = BASE_DIR / "social_distribution"
-# 发布文案是运营资料，由 render_cards_png.py 写到不进仓库的 private/social_ops/
+# 社媒卡片和发布文案都是运营资料，由 render_cards_png.py 写到不进仓库的 private/social_ops/
 OPS_DIR = BASE_DIR / "private" / "social_ops"
+DIST_DIR = OPS_DIR / "social_distribution"
 
 def run_command(cmd_args):
     result = subprocess.run(cmd_args, capture_output=True, text=True)

@@ -67,9 +67,11 @@ describe('public catalog', () => {
     for (const item of games) {
       const g = BY_ID[item.id];
       for (const [k, v] of Object.entries(item)) {
-        if (k === 'commandCount' || k === 'modCount') continue;
+        if (k === 'commandCount' || k === 'modCount' || k === 'trainerUpdatedAt') continue;
         assert.deepEqual(v, g[k], `${item.id}.${k}`);
       }
+      // 列表专有：修改器最后更新日期（来自 trainers.json，和整份数据里的 trainerInfo.lastUpdated 一致）
+      assert.equal(item.trainerUpdatedAt, g.hasTrainer ? g.trainerInfo.lastUpdated : null, `${item.id} trainerUpdatedAt`);
       for (const k of lib.LIST_OMITTED_FIELDS) {
         if (['compatibilityStatus', 'radarReason', 'radarStatusText', 'latestSteamPatch', 'latestSteamPatchUrl',
           'steamBuildId', 'steamBuildUpdatedAt', 'steamLastChecked', 'radarFramework', 'radarAdvice', 'radarSummary'].includes(k)) continue;

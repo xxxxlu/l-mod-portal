@@ -46,10 +46,9 @@
                  ┌──────────────────────┴──────────────────────┐
                  │                                             │
       [长缓存 Cache-Control]                        [协商缓存 max-age=0]
-   • public/data.js (1.6MB 数据库)               • public/index.html (主站)
-   • public/avatar.jpg (高清头像)                • public/radar.html (避坑雷达)
-   • public/favicon.svg (品牌标)                  • public/_redirects (SPA 路由)
-   • public/social_distribution (35张原图)
+   • public/avatar.webp / avatar.jpg (头像)      • public/index.html (主站)
+   • public/favicon.svg (品牌标)                  • public/radar.html (避坑雷达)
+   • public/js/*、css/* (一天 + 后台验证)         • public/data.js (接口不通时的兜底快照)
 ```
 
 ### 核心工业级优势：
@@ -123,41 +122,24 @@ Cloudflare Pages 是目前全球最快、对中国大陆直连优化最佳的免
 
 在 `public/` 目录下，发布构建流水线已自动生成符合工业级规范的边缘配置文件：
 
-### 1. `public/_headers` (高性能缓存与现代安全策略)
-```http
-# HTML 页面采用协商缓存，确保用户随时加载到最新版代码与补丁数据
-/*.html
-  Cache-Control: public, max-age=0, must-revalidate
-  X-Frame-Options: SAMEORIGIN
-  X-Content-Type-Options: nosniff
-  Referrer-Policy: strict-origin-when-cross-origin
+### 1. `public/_headers` (缓存与安全头)
 
-# 核心全息数据库与静态图片采用最高级不可变长缓存 (1年)，全球 CDN 极速秒开
-/data.js
-  Cache-Control: public, max-age=31536000, immutable
-  Access-Control-Allow-Origin: *
-  X-Content-Type-Options: nosniff
+以 `scripts/build_prod.py` 里的 `HEADERS_CONTENT` 为准（`build_prod.py` 会重写这个文件，别手改）。要点：
 
-/*.jpg
-  Cache-Control: public, max-age=31536000, immutable
-  Access-Control-Allow-Origin: *
+- HTML（`/*.html`、`/`）协商缓存 `max-age=0, must-revalidate`；
+- 图片（jpg / png / webp / svg / ico）一年不可变缓存；
+- `js/*`、`css/*` 缓存一天 + 后台重新验证；页面里的 `?v=` 是文件内容哈希，`build_prod.py` 每次自动刷新，不用手改；
+- `data.js` 协商缓存（只在接口不通时才加载）；
+- `Access-Control-Allow-Origin: *` 只能写在全站 `/*` 规则里一次（Cloudflare 会把两条规则的同名头拼成 `*, *`，浏览器拒收）。
 
-# 全局安全响应头
-/*
-  X-Frame-Options: SAMEORIGIN
-  X-Content-Type-Options: nosniff
-  Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Access-Control-Allow-Origin: *
-```
+### 2. `public/_redirects`、`robots.txt`、`sitemap.xml`、`404.html`
 
-### 2. `public/_redirects` (SPA Hash 路由兜底与友好短链)
-```http
-/radar          /radar.html       200
-/index          /index.html       200
-/home           /index.html       200
-/*              /index.html       200
-```
+- `_redirects` 只有 `/home`、`/index` 两条别名，**没有 `/* /index.html 200` 兜底**（2026-12 批 1 去掉的）：
+  首页用 `#/...` 路由，`/radar` 是真文件，不需要兜底；不认识的路径返回 `public/404.html`，状态码是真 404。
+- `robots.txt`：训练用爬虫（GPTBot、ClaudeBot、CCBot、Google-Extended、Bytespider、Applebot-Extended、meta-externalagent）不让抓；
+  AI 搜索和用户当场发起的抓取（OAI-SearchBot、ChatGPT-User、PerplexityBot、Claude-SearchBot、Claude-User）放行。
+- `sitemap.xml` 只有 `/` 和 `/radar`。
+- 以上三个文件由 `build_prod.py` 生成；`404.html` 是手写的静态页（不加载任何脚本库）。
 
 ### 3. `public/.nojekyll`
 防止 GitHub Pages 内部的 Jekyll 静态解析引擎误过滤以 `_` 开头的目录或文件（如 `_headers`、`_redirects`）。
@@ -186,7 +168,7 @@ Cloudflare Pages 是目前全球最快、对中国大陆直连优化最佳的免
 3. **单会话免打扰 (Session Storage)**：
    - 点击右侧 `[✕]` 关闭按钮后，系统将在当前会话中记入 `sessionStorage.setItem('lmod_wx_dismissed', '1')`，用户在本次访问内浏览多款游戏均不会被二次打扰；
 4. **微信分享底包缩略图**：
-   - 页面顶层挂载不可见的 300×300 `avatar.jpg` 缩略图标签，配合标准 Open Graph Meta，确保微信群或朋友圈分享时自动抓取精美品牌卡片封面。
+   - 页面顶层挂载不可见的 300×300 缩略图标签（`id="wechat-share-thumb"`，默认 `avatar.webp`，在微信里由 `initWeChatCheck()` 换成 `avatar.jpg`），配合标准 Open Graph Meta（`og:image` 用 600×600 的 `avatar.jpg`），确保微信群或朋友圈分享时能取到封面。
 
 ### 微信环境模拟测试方法：
 无需打开真机微信，只需在浏览器地址栏附加测试参数即可验证：

@@ -54,33 +54,9 @@
   <!-- Favicon & Touch Icons -->
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="avatar.jpg">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', '"Google Sans"', '"Inter"', 'sans-serif'],
-            mono: ['"SF Mono"', '"JetBrains Mono"', 'Menlo', 'Consolas', 'monospace']
-          },
-          colors: {
-            brand: {
-              blue: '#A855F7',
-              purple: '#8b5cf6',
-              pink: '#ec4899',
-              green: '#10b981',
-              amber: '#f59e0b',
-              red: '#ef4444'
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <!-- Tailwind：构建时生成的静态 CSS（scripts/build_css.py，配置在 scripts/tailwind/），不再用浏览器里实时编译的 CDN -->
+  <link rel="stylesheet" href="css/tailwind.css?v=56e73e7194">
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
-
     :root {
       --bg-base: #f8fafc;
       --bg-surface: #ffffff;
@@ -123,7 +99,8 @@
     body {
       background-color: var(--bg-base);
       color: var(--text-main);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+      /* 系统字体（不再加载 Google Fonts）：苹方 / 微软雅黑 / Noto 都是系统自带 */
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", Roboto, "Helvetica Neue", Arial, sans-serif;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
 
@@ -136,12 +113,12 @@
     }
 
     .font-display {
-      font-family: 'Bebas Neue', sans-serif;
-      letter-spacing: 0.04em;
+      font-weight: 800;
+      letter-spacing: 0.01em;
     }
 
     .font-mono-tech {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
     }
 
     /* ======================================================== */
@@ -370,7 +347,7 @@
     .cross-marker::before, .cross-marker::after {
       content: '+';
       position: absolute;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
       font-size: 11px;
       color: var(--text-muted);
       pointer-events: none;
@@ -403,7 +380,7 @@
       background: transparent;
       color: var(--text-main);
       border: 1px solid var(--card-border);
-      font-family: 'JetBrains Mono', monospace;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
       font-weight: 700;
       transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
@@ -457,6 +434,29 @@
       animation: crystalFloat 5s infinite ease-in-out;
     }
 
+    /* Game detail: tabs wait for the whole game; the loading note shows only meanwhile */
+    #view-game-detail.is-loading .detail-body { display: none !important; }
+    #view-game-detail:not(.is-loading) #detail-loading { display: none; }
+
+    /* Collapsed .bat section: no native disclosure marker */
+    #bat-details > summary::-webkit-details-marker { display: none; }
+
+    /* Catalog placeholder cards while the list loads */
+    .card-skeleton {
+      background: var(--card-cardstock);
+      border: 1.5px solid var(--card-border);
+      border-radius: 20px;
+      height: 360px;
+      animation: skeletonPulse 1.4s ease-in-out infinite;
+    }
+    @keyframes skeletonPulse {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 0.25; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .card-skeleton { animation: none; }
+    }
+
     /* Apple glass transition */
     .glass-surface {
       transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
@@ -465,8 +465,9 @@
 </head>
   <body class="bg-[#f8fafc] dark:bg-[#090a0f] text-zinc-900 dark:text-zinc-100 min-h-screen flex flex-col md:flex-row transition-colors duration-300 selection:bg-[#A855F7]/30 selection:text-purple-900 dark:selection:text-purple-200">
 
-  <!-- WeChat Legacy Thumbnail Sniffer -->
-  <img src="avatar.jpg" alt="L-MOD Vault" style="position:absolute;left:-9999px;top:-9999px;width:300px;height:300px;opacity:0;pointer-events:none;" />
+  <!-- WeChat Legacy Thumbnail Sniffer：老版微信取页面里第一张 ≥300px 的图当分享缩略图。
+       默认用 avatar.webp（和页面别处同一张，只下载一次）；微信里 initWeChatCheck() 换成 avatar.jpg 保险。 -->
+  <img id="wechat-share-thumb" src="avatar.webp" alt="L-MOD Vault" width="300" height="300" style="position:absolute;left:-9999px;top:-9999px;width:300px;height:300px;opacity:0;pointer-events:none;" />
 
   <!-- ======================================================== -->
   <!-- WECHAT SAFE GATEWAY BANNER (微信防拦截 & 浏览器拉起指引) -->
@@ -541,7 +542,7 @@
         </button>
       </div>
 
-      <!-- Navigation: game library · radar · AI assistant · favorites -->
+      <!-- Navigation: game library · radar · favorites -->
       <div class="pt-2 space-y-1 text-xs">
         <!-- Game library: back to the catalog with every filter and the search cleared -->
         <button onclick="resetToHome()" class="sidebar-nav-btn w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/5 transition-all text-left font-medium active bg-purple-500/10 dark:bg-[#A855F7]/10 text-[#A855F7] dark:text-purple-400" data-nav="all">
@@ -561,40 +562,24 @@
           </span>
         </a>
 
-        <!-- L-MOD AI Copilot Sidebar Entry -->
-        <button onclick="window.LMOD_AI_COPILOT && window.LMOD_AI_COPILOT.openDrawer()" class="sidebar-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/5 transition-all text-left font-medium group cursor-pointer">
-          <div class="flex items-center space-x-3">
-            <span class="text-sm">🤖</span>
-            <span id="sidebar-nav-ai" class="font-bold text-purple-600 dark:text-purple-400">AI 助手</span>
-          </div>
-          <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-400 font-bold">COPILOT</span>
-        </button>
-
-        <!-- Player Favorites Sidebar Entry -->
-        <button onclick="window.LModAuth ? window.LModAuth.filterMyFavorites() : alert('请先登录')" class="sidebar-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/5 transition-all text-left font-medium group cursor-pointer">
+        <!-- Favorites: stored in this browser (localStorage), no account -->
+        <button onclick="setFilterAndNavigate('favorites')" class="sidebar-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/5 transition-all text-left font-medium group cursor-pointer" data-nav="favorites">
           <div class="flex items-center space-x-3">
             <span class="text-sm">⭐</span>
-            <span id="sidebar-nav-fav" class="font-bold text-purple-600 dark:text-purple-400">收藏</span>
+            <span id="sidebar-nav-fav" class="font-bold">收藏</span>
           </div>
-          <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-400 font-bold" id="sidebar-fav-badge">CLOUD</span>
+          <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-400 font-bold" id="sidebar-fav-badge">0</span>
         </button>
       </div>
 
       <!-- Recents Section -->
       <div class="pt-3 space-y-1 text-xs">
-        <div class="px-3 text-zinc-400 dark:text-zinc-500 font-semibold tracking-wider uppercase text-[10px] mb-1.5">近期浏览</div>
+        <div id="sidebar-recents-label" class="px-3 text-zinc-400 dark:text-zinc-500 font-semibold tracking-wider uppercase text-[10px] mb-1.5">近期浏览</div>
         <div id="recent-games-list" class="space-y-0.5">
           <div class="px-3 py-2 text-zinc-400 dark:text-zinc-600 italic text-xs">暂无历史记录</div>
         </div>
       </div>
 
-    </div>
-
-    <!-- Bottom Controls & User Info -->
-    <div class="pt-4 border-t border-zinc-200/80 dark:border-white/[0.08] space-y-3">
-      
-      <!-- Player Auth Slot for Mobile / Sidebar -->
-      <div id="sidebar-auth-container"></div>
     </div>
 
   </aside>
@@ -650,19 +635,6 @@
       <!-- Right: Custom Dropdowns & Theme Toggles -->
       <div class="flex items-center space-x-2.5">
 
-        <!-- PLAYER AUTH & IDENTITY CONTAINER -->
-        <div id="navbar-auth-container" class="flex items-center">
-          <button 
-            type="button" 
-            onclick="window.LModAuth && window.LModAuth.openAuthModal()"
-            class="flex items-center space-x-1.5 bg-gradient-to-r from-purple-600/90 to-indigo-600/90 hover:from-purple-600 hover:to-indigo-600 text-white px-3.5 py-1.5 rounded-full text-xs font-semibold shadow-md shadow-purple-500/20 transition-all cursor-pointer"
-            id="nav-login-btn"
-          >
-            <span>🔑</span>
-            <span>登录 / 注册</span>
-          </button>
-        </div>
-
         <!-- ======================================================== -->
         <!-- CUSTOM COMPONENT 1: APPLE-STYLE CUSTOM LANGUAGE DROPDOWN -->
         <!-- ======================================================== -->
@@ -682,7 +654,7 @@
           <!-- Custom Floating Menu Panel (Apple Glass) -->
           <div 
             id="lang-menu" 
-            class="hidden absolute right-0 mt-2 w-52 bg-white/95 dark:bg-[#18191d]/95 backdrop-blur-2xl rounded-2xl p-1.5 shadow-2xl border border-zinc-200/80 dark:border-white/10 z-50 transform origin-top-right transition-all duration-200 text-xs"
+            class="hidden absolute right-0 mt-2 w-44 bg-white/95 dark:bg-[#18191d]/95 backdrop-blur-2xl rounded-2xl p-1.5 shadow-2xl border border-zinc-200/80 dark:border-white/10 z-50 transform origin-top-right transition-all duration-200 text-xs"
           >
             <div class="px-3 py-1.5 text-[10px] uppercase tracking-wider text-zinc-400 font-semibold border-b border-zinc-100 dark:border-white/5 mb-1">
               选择语言 · Select Language
@@ -692,32 +664,12 @@
                 <span class="flex items-center space-x-2"><span>🇨🇳</span><span>简体中文</span></span>
                 <span class="lang-check text-[#A855F7] dark:text-purple-400 font-bold">✓</span>
               </button>
-              <button onclick="selectLanguage('en', '🇺🇸', 'English')" class="lang-option w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-purple-500/10 dark:hover:bg-white/10 transition-colors text-zinc-800 dark:text-zinc-200" data-lang="en">
-                <span class="flex items-center space-x-2"><span>🇺🇸</span><span>English</span></span>
-                <span class="lang-check hidden text-[#A855F7] dark:text-purple-400 font-bold">✓</span>
-              </button>
               <button onclick="selectLanguage('zh-TW', '🇭🇰', '繁體中文')" class="lang-option w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-purple-500/10 dark:hover:bg-white/10 transition-colors text-zinc-800 dark:text-zinc-200" data-lang="zh-TW">
                 <span class="flex items-center space-x-2"><span>🇭🇰</span><span>繁體中文</span></span>
                 <span class="lang-check hidden text-[#A855F7] dark:text-purple-400 font-bold">✓</span>
               </button>
-              <button onclick="selectLanguage('ja', '🇯🇵', '日本語')" class="lang-option w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-purple-500/10 dark:hover:bg-white/10 transition-colors text-zinc-800 dark:text-zinc-200" data-lang="ja">
-                <span class="flex items-center space-x-2"><span>🇯🇵</span><span>日本語</span></span>
-                <span class="lang-check hidden text-[#A855F7] dark:text-purple-400 font-bold">✓</span>
-              </button>
-              <button onclick="selectLanguage('ko', '🇰🇷', '한국어')" class="lang-option w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-purple-500/10 dark:hover:bg-white/10 transition-colors text-zinc-800 dark:text-zinc-200" data-lang="ko">
-                <span class="flex items-center space-x-2"><span>🇰🇷</span><span>한국어</span></span>
-                <span class="lang-check hidden text-[#A855F7] dark:text-purple-400 font-bold">✓</span>
-              </button>
-              <button onclick="selectLanguage('ru', '🇷🇺', 'Русский')" class="lang-option w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-purple-500/10 dark:hover:bg-white/10 transition-colors text-zinc-800 dark:text-zinc-200" data-lang="ru">
-                <span class="flex items-center space-x-2"><span>🇷🇺</span><span>Русский</span></span>
-                <span class="lang-check hidden text-[#A855F7] dark:text-purple-400 font-bold">✓</span>
-              </button>
-              <button onclick="selectLanguage('de', '🇩🇪', 'Deutsch')" class="lang-option w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-purple-500/10 dark:hover:bg-white/10 transition-colors text-zinc-800 dark:text-zinc-200" data-lang="de">
-                <span class="flex items-center space-x-2"><span>🇩🇪</span><span>Deutsch</span></span>
-                <span class="lang-check hidden text-[#A855F7] dark:text-purple-400 font-bold">✓</span>
-              </button>
-              <button onclick="selectLanguage('es', '🇪🇸', 'Español')" class="lang-option w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-purple-500/10 dark:hover:bg-white/10 transition-colors text-zinc-800 dark:text-zinc-200" data-lang="es">
-                <span class="flex items-center space-x-2"><span>🇪🇸</span><span>Español</span></span>
+              <button onclick="selectLanguage('en', '🇺🇸', 'English')" class="lang-option w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-purple-500/10 dark:hover:bg-white/10 transition-colors text-zinc-800 dark:text-zinc-200" data-lang="en">
+                <span class="flex items-center space-x-2"><span>🇺🇸</span><span>English</span></span>
                 <span class="lang-check hidden text-[#A855F7] dark:text-purple-400 font-bold">✓</span>
               </button>
             </div>
@@ -754,8 +706,8 @@
         <!-- Modern Hero Section (Apple typography + subtle brand gradient) -->
         <div class="pt-6 pb-8 text-center sm:text-left">
           <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight mb-3 text-zinc-900 dark:text-white">
-            <span>探索单机代码 ·</span>
-            <span class="text-[#A855F7]">重塑游戏体验</span>
+            <span id="hero-title-lead">探索单机代码 ·</span>
+            <span id="hero-title-accent" class="text-[#A855F7]">重塑游戏体验</span>
           </h1>
           <p class="text-zinc-600 dark:text-zinc-400 text-sm sm:text-base max-w-2xl leading-relaxed" id="hero-subtitle">
             收录 100 款热门单机游戏的官方控制台代码、N 网精选 MOD 和修改器信息。
@@ -764,7 +716,7 @@
 
         <!-- ======================================================== -->
         <!-- STEAM RADAR SUMMARY (one line)                           -->
-        <!-- Counts and the last check are filled by renderHomeRadar() from GAMES_DATA radar fields; -->
+        <!-- Counts and the last check are filled by renderHomeRadar() from the game list's radar fields; -->
         <!-- each count filters the catalog, the hover text explains the state. -->
         <!-- ======================================================== -->
         <div class="mb-6 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-xs">
@@ -950,15 +902,15 @@
                     <span id="detail-patch-text">⚪ 未巡检</span>
                   </span>
 
-                  <!-- Detail View Cloud Favorite Button -->
+                  <!-- Detail view favorite button (stored in this browser) -->
                   <button 
                     id="detail-fav-btn" 
                     type="button" 
-                    onclick="window.LModAuth && window.LModAuth.toggleFavorite(activeGame ? activeGame.id : '', event)"
+                    onclick="toggleFavorite(activeGame ? activeGame.id : '', event)"
                     class="px-3.5 py-1 rounded-full text-xs font-bold bg-purple-500/15 hover:bg-purple-500/25 text-purple-600 dark:text-purple-300 border border-purple-500/30 inline-flex items-center gap-1.5 shadow-sm transition cursor-pointer"
                   >
                     <svg class="fav-heart-icon w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
-                    <span id="detail-fav-text">收藏单机</span>
+                    <span id="detail-fav-text" data-fav-label>收藏</span>
                   </button>
                 </div>
                 <h1 id="detail-title" class="text-3xl sm:text-4xl font-extrabold text-zinc-900 dark:text-white tracking-tight mb-2">Cyberpunk 2077</h1>
@@ -984,8 +936,13 @@
           </div>
         </div>
 
+        <!-- Shown while the whole game is being fetched (the list only has the light fields) -->
+        <div id="detail-loading" class="rounded-[24px] p-8 border border-dashed border-zinc-200/80 dark:border-white/10 text-center text-sm text-zinc-500 dark:text-zinc-400">
+          <span id="detail-loading-text">正在加载这款游戏的资料…</span>
+        </div>
+
         <!-- Apple-style Segmented Control (Pill Tabs) -->
-        <div class="bg-zinc-200/60 dark:bg-white/5 p-1.5 rounded-full inline-flex gap-1 mb-8 overflow-x-auto no-scrollbar max-w-full border border-zinc-200/50 dark:border-white/5">
+        <div class="detail-body bg-zinc-200/60 dark:bg-white/5 p-1.5 rounded-full inline-flex gap-1 mb-8 overflow-x-auto no-scrollbar max-w-full border border-zinc-200/50 dark:border-white/5">
           <button onclick="setDetailTab('console')" id="detail-tab-btn-console" class="detail-tab-btn px-5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white dark:bg-[#A855F7] text-zinc-900 dark:text-white transition-all shrink-0 shadow-sm">
             <span id="tab-text-console">🎮 官方控制台与代码</span>
           </button>
@@ -1002,9 +959,9 @@
         </div>
 
         <!-- TAB 1: CONSOLE CHEATS -->
-        <div id="detail-content-console" class="space-y-6">
+        <div id="detail-content-console" class="detail-body space-y-6">
           
-          <!-- Instructions callout with the console script (.bat) button -->
+          <!-- Instructions callout (the optional .bat script is in the collapsed section below the commands) -->
           <div class="bg-white dark:bg-[#141518] rounded-[24px] p-6 border border-zinc-200/80 dark:border-white/10 shadow-sm space-y-4">
             <div class="flex items-center justify-between flex-wrap gap-3">
               <h3 class="font-bold text-sm sm:text-base text-zinc-900 dark:text-white flex items-center gap-2">
@@ -1012,15 +969,6 @@
                 <span id="detail-console-guide-title">控制台开启手把手教学 (官方原生 · 仅限单机)</span>
               </h3>
               <div class="flex items-center space-x-2 flex-wrap gap-2">
-                <!-- Console script (.bat) button -->
-                <button 
-                  onclick="openLazyDoorModal()" 
-                  id="btn-open-lazy-door"
-                  class="px-4 py-2 rounded-full text-xs font-bold text-white bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 shadow-md shadow-blue-500/25 flex items-center gap-1.5 transition-all transform hover:scale-105 active:scale-95 cursor-pointer ring-2 ring-[#A855F7]/20"
-                >
-                  <svg class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                  <span id="detail-btn-lazy-door">📄 查看控制台脚本 (.bat)</span>
-                </button>
                 <div class="flex items-center space-x-1.5 bg-zinc-100 dark:bg-white/10 px-3 py-1.5 rounded-full border border-zinc-200/60 dark:border-white/10">
                   <span class="text-[11px] text-zinc-400" id="detail-shortcut-label">呼出键:</span>
                   <span id="detail-shortcut-key" class="text-xs text-[#A855F7] dark:text-purple-400 font-mono font-bold">~ (Tilde)</span>
@@ -1064,6 +1012,47 @@
           </div>
 
           <!-- ======================================================== -->
+          <!-- OPTIONAL CONSOLE SCRIPT (.bat) — collapsed by default    -->
+          <!-- Copying the commands above is enough; the script only     -->
+          <!-- prints the hotkey and notes. Plain text, shown in full.  -->
+          <!-- ======================================================== -->
+          <details id="bat-details" class="group bg-white dark:bg-[#141518] rounded-[20px] border border-zinc-200/80 dark:border-white/10 shadow-sm">
+            <summary class="list-none cursor-pointer select-none px-5 py-3.5 flex items-center justify-between gap-3 text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
+              <span class="flex items-center gap-2 min-w-0">
+                <span id="detail-btn-lazy-door" class="font-semibold truncate">📄 查看控制台脚本 (.bat)</span>
+                <span id="lazy-modal-tag" class="hidden sm:inline text-[10px] bg-zinc-100 dark:bg-white/10 text-zinc-500 dark:text-zinc-400 px-2 py-0.5 rounded-full shrink-0">开源纯文本批处理</span>
+              </span>
+              <svg class="w-4 h-4 shrink-0 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </summary>
+            <div class="px-5 pb-5 pt-1 space-y-4 border-t border-zinc-100 dark:border-white/5">
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 pt-3" id="bat-details-hint">可选。复制上面的指令就够用了；这个脚本只是把呼出键和用法写进一个文件。</p>
+              <div class="bg-zinc-50 dark:bg-black/30 rounded-2xl p-4 border border-zinc-200/60 dark:border-white/5 text-xs text-zinc-700 dark:text-zinc-300 space-y-1.5">
+                <div class="font-bold text-zinc-800 dark:text-zinc-200" id="lazy-safe-title">纯文本批处理 · 可用记事本查看全部代码</div>
+                <p class="text-zinc-600 dark:text-zinc-400 leading-relaxed" id="lazy-safe-desc">本脚本为标准 Windows 批处理源码，可用记事本打开查看每一行。运行前请先备份游戏配置文件和存档。</p>
+              </div>
+              <div class="space-y-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+                <div class="font-bold text-zinc-800 dark:text-zinc-200" id="lazy-steps-title">极简 3 步使用指引：</div>
+                <div class="flex items-start gap-2"><span class="w-4 h-4 rounded-full bg-[#A855F7]/20 text-[#A855F7] dark:text-purple-400 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">1</span><span id="lazy-step-1">用下方的下载按钮保存文件（或复制代码另存为 .bat 文件）；</span></div>
+                <div class="flex items-start gap-2"><span class="w-4 h-4 rounded-full bg-[#A855F7]/20 text-[#A855F7] dark:text-purple-400 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">2</span><span id="lazy-step-2">将 .bat 放置在该游戏安装根目录，双击运行（脚本不备份存档，运行前请自己备份）；</span></div>
+                <div class="flex items-start gap-2"><span class="w-4 h-4 rounded-full bg-[#A855F7]/20 text-[#A855F7] dark:text-purple-400 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">3</span><span id="lazy-step-3">脚本只做它显示出来的检查和改动；启动游戏后按快捷键打开控制台，再粘贴上方的指令，用前先备份存档。</span></div>
+              </div>
+              <div class="relative bg-zinc-950 text-emerald-400 rounded-2xl p-4 font-mono text-xs overflow-x-auto max-h-56 no-scrollbar border border-zinc-800">
+                <pre id="lazy-modal-code" class="whitespace-pre"></pre>
+              </div>
+              <div class="flex flex-col sm:flex-row items-center justify-end gap-2">
+                <button onclick="copyBatScript()" id="btn-copy-bat" class="w-full sm:w-auto px-4 py-2 rounded-full bg-zinc-100 hover:bg-zinc-200 dark:bg-white/10 dark:hover:bg-white/20 text-zinc-800 dark:text-zinc-200 text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 border border-zinc-200/80 dark:border-white/10 cursor-pointer">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                  <span id="lazy-btn-copy">复制代码</span>
+                </button>
+                <button onclick="downloadBatScript()" class="w-full sm:w-auto px-4 py-2 rounded-full bg-zinc-100 hover:bg-zinc-200 dark:bg-white/10 dark:hover:bg-white/20 text-zinc-800 dark:text-zinc-200 text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 border border-zinc-200/80 dark:border-white/10 cursor-pointer">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                  <span id="lazy-btn-download">下载 .bat 脚本</span>
+                </button>
+              </div>
+            </div>
+          </details>
+
+          <!-- ======================================================== -->
           <!-- STEAM RADAR & COMMUNITY SECRET CODE CONVERSION CARD     -->
           <!-- ======================================================== -->
           <div id="detail-radar-container" class="pt-2">
@@ -1073,7 +1062,7 @@
         </div>
 
         <!-- TAB 2: CURATED MODS -->
-        <div id="detail-content-mods" class="hidden space-y-6">
+        <div id="detail-content-mods" class="detail-body hidden space-y-6">
           <div class="bg-white dark:bg-[#141518] rounded-[24px] p-6 border border-zinc-200/80 dark:border-white/10 shadow-sm">
             <div class="text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">Steam 默认 MOD 安装根目录</div>
             <div class="flex items-center justify-between bg-zinc-50 dark:bg-black/30 rounded-2xl px-4 py-3 border border-zinc-200/60 dark:border-white/5">
@@ -1102,7 +1091,7 @@
         </div>
 
         <!-- TAB 3: TRAINERS (风灵月影 FLiNG 官方页面) -->
-        <div id="detail-content-trainers" class="hidden space-y-6">
+        <div id="detail-content-trainers" class="detail-body hidden space-y-6">
           
           <!-- No trainer for this game -->
           <div id="trainer-empty" class="hidden bg-white dark:bg-[#141518] rounded-[28px] p-8 text-center text-sm text-zinc-500 dark:text-zinc-400 border border-zinc-200/80 dark:border-white/10 shadow-sm">
@@ -1212,22 +1201,13 @@
         </div>
 
         <!-- TAB 4: TROUBLESHOOTING & FEEDBACK (internal key 'reviews') -->
-        <div id="detail-content-reviews" class="hidden">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="bg-white dark:bg-[#141518] rounded-[24px] p-6 border border-zinc-200/80 dark:border-white/10 shadow-sm flex flex-col items-start gap-3">
-              <button type="button" onclick="askSmartAssistant()" class="px-4 py-2 rounded-full bg-white dark:bg-white/10 hover:bg-zinc-50 dark:hover:bg-white/20 text-[#A855F7] dark:text-purple-400 text-xs font-semibold transition-colors flex items-center gap-1.5 border border-zinc-200/80 dark:border-white/10 shadow-sm cursor-pointer">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                <span id="troubleshoot-ai-btn">问 AI 排错</span>
-              </button>
-              <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed" id="troubleshoot-ai-desc">打开 AI 助手，问这款游戏的安装、报错或指令不生效等问题；回答仅供参考。</p>
-            </div>
-            <div class="bg-white dark:bg-[#141518] rounded-[24px] p-6 border border-zinc-200/80 dark:border-white/10 shadow-sm flex flex-col items-start gap-3">
-              <button type="button" onclick="window.LModAuth && window.LModAuth.openFeedbackModal(activeGame ? activeGame.id : '')" class="px-4 py-2 rounded-full bg-white dark:bg-white/10 hover:bg-zinc-50 dark:hover:bg-white/20 text-zinc-700 dark:text-zinc-300 text-xs font-semibold transition-colors flex items-center gap-1.5 border border-zinc-200/80 dark:border-white/10 shadow-sm cursor-pointer">
-                <span>🐞</span>
-                <span id="troubleshoot-feedback-btn">反馈问题</span>
-              </button>
-              <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed" id="troubleshoot-feedback-desc">指令无效、链接失效或页面信息有误，可以在这里提交给我们。</p>
-            </div>
+        <div id="detail-content-reviews" class="detail-body hidden">
+          <div class="bg-white dark:bg-[#141518] rounded-[24px] p-6 border border-zinc-200/80 dark:border-white/10 shadow-sm flex flex-col items-start gap-3">
+            <button type="button" onclick="openFeedbackModal(activeGame ? activeGame.id : '')" class="px-4 py-2 rounded-full bg-white dark:bg-white/10 hover:bg-zinc-50 dark:hover:bg-white/20 text-zinc-700 dark:text-zinc-300 text-xs font-semibold transition-colors flex items-center gap-1.5 border border-zinc-200/80 dark:border-white/10 shadow-sm cursor-pointer">
+              <span>🐞</span>
+              <span id="troubleshoot-feedback-btn">反馈问题</span>
+            </button>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed" id="troubleshoot-feedback-desc">指令无效、链接失效或页面信息有误，可以在这里提交给我们。</p>
           </div>
         </div>
 
@@ -1244,7 +1224,7 @@
           <span id="footer-note">Hybrid Design System · Apple Glass & Google Pill</span>
         </div>
         <div>
-          <span>8 Languages • 100 Games Ranked • Zero Popups</span>
+          <span id="footer-tagline">简中 · 繁中 · English · 每天巡检 Steam 更新</span>
         </div>
       </div>
     </footer>
@@ -1252,72 +1232,38 @@
   </div>
 
   <!-- ======================================================== -->
-  <!-- MODAL: CONSOLE SCRIPT (.bat) VIEWER -->
+  <!-- MODAL: ANONYMOUS FEEDBACK (/api/v1/community/feedback)   -->
   <!-- ======================================================== -->
-  <div id="lazy-door-modal" onclick="if(event.target===this) closeLazyDoorModal()" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-md hidden flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white dark:bg-[#141518] rounded-[28px] max-w-2xl w-full border border-zinc-200/80 dark:border-white/10 shadow-2xl p-6 sm:p-8 space-y-5 my-8 transform transition-all duration-300 scale-95" id="lazy-door-card">
-      
-      <!-- Modal Header -->
-      <div class="flex items-start justify-between gap-4 pb-4 border-b border-zinc-100 dark:border-white/5">
-        <div class="flex items-center space-x-3.5">
-          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 flex items-center justify-center text-white shadow-md shadow-blue-500/25 shrink-0">
-            <svg class="w-6 h-6 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-          </div>
-          <div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <h3 class="text-lg sm:text-xl font-extrabold text-zinc-900 dark:text-white" id="lazy-modal-title">控制台脚本 (.bat)</h3>
-              <span class="text-[10px] bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2.5 py-0.5 rounded-full font-bold border border-emerald-500/20" id="lazy-modal-tag">开源纯文本批处理</span>
-            </div>
-            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1" id="lazy-modal-subtitle">针对当前游戏生成的极简 .bat 脚本</p>
-          </div>
+  <div id="feedback-modal" onclick="if(event.target===this) closeFeedbackModal()" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-md hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-[#141518] rounded-[28px] max-w-lg w-full border border-zinc-200/80 dark:border-white/10 shadow-2xl p-6 sm:p-8 space-y-4 my-8">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h3 class="text-lg sm:text-xl font-extrabold text-zinc-900 dark:text-white" id="feedback-title">反馈问题</h3>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1" id="feedback-subtitle">匿名提交，不需要登录，也不收集联系方式。</p>
         </div>
-        <button onclick="closeLazyDoorModal()" class="w-8 h-8 rounded-full bg-zinc-100 dark:bg-white/10 hover:bg-zinc-200 dark:hover:bg-white/20 text-zinc-500 hover:text-zinc-900 dark:hover:text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer">
+        <button onclick="closeFeedbackModal()" class="w-8 h-8 rounded-full bg-zinc-100 dark:bg-white/10 hover:bg-zinc-200 dark:hover:bg-white/20 text-zinc-500 hover:text-zinc-900 dark:hover:text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
         </button>
       </div>
-
-      <!-- Security & Reassurance Banner -->
-      <div class="bg-purple-50 dark:bg-[#A855F7]/10 dark:bg-[#A855F7]/10 rounded-2xl p-4 border border-[#A855F7]/20 text-xs text-zinc-700 dark:text-zinc-300 space-y-2">
-        <div class="font-bold text-blue-700 dark:text-purple-400 flex items-center gap-1.5 text-xs sm:text-sm">
-          <svg class="w-4 h-4 shrink-0 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-          <span id="lazy-safe-title">纯文本批处理 · 可用记事本查看全部代码</span>
-        </div>
-        <p class="text-zinc-600 dark:text-zinc-400 leading-relaxed text-[11px] sm:text-xs" id="lazy-safe-desc">
-          本脚本为标准 Windows 批处理源码，可用记事本打开查看每一行。运行前请先备份游戏配置文件和存档。
-        </p>
+      <div class="grid grid-cols-2 gap-3 text-xs">
+        <label class="block">
+          <span class="block text-zinc-500 dark:text-zinc-400 mb-1" id="feedback-game-label">游戏</span>
+          <input type="text" id="feedback-game-id" readonly class="w-full bg-zinc-50 dark:bg-black/30 border border-zinc-200/80 dark:border-white/10 rounded-xl px-3 py-2 text-zinc-700 dark:text-zinc-300 font-mono">
+        </label>
+        <label class="block">
+          <span class="block text-zinc-500 dark:text-zinc-400 mb-1" id="feedback-category-label">类型</span>
+          <select id="feedback-category" class="w-full bg-zinc-50 dark:bg-black/30 border border-zinc-200/80 dark:border-white/10 rounded-xl px-3 py-2 text-zinc-800 dark:text-zinc-200">
+            <option value="bug_report">指令或链接失效</option>
+            <option value="mod_request">想要某个 Mod / 修改器</option>
+            <option value="comment">其它建议</option>
+          </select>
+        </label>
       </div>
-
-      <!-- 3-Step Simple Guide -->
-      <div class="space-y-1.5 text-xs text-zinc-600 dark:text-zinc-400">
-        <div class="font-bold text-zinc-800 dark:text-zinc-200" id="lazy-steps-title">极简 3 步使用指引：</div>
-        <div class="flex items-center gap-2"><span class="w-4 h-4 rounded-full bg-[#A855F7]/20 text-[#A855F7] dark:text-purple-400 text-[10px] font-bold flex items-center justify-center shrink-0">1</span><span id="lazy-step-1">用下方的下载按钮保存文件（或复制代码另存为 .bat 文件）；</span></div>
-        <div class="flex items-center gap-2"><span class="w-4 h-4 rounded-full bg-[#A855F7]/20 text-[#A855F7] dark:text-purple-400 text-[10px] font-bold flex items-center justify-center shrink-0">2</span><span id="lazy-step-2">将 <code>.bat</code> 放置在该游戏安装根目录，双击运行（脚本不备份存档，运行前请自己备份）；</span></div>
-        <div class="flex items-center gap-2"><span class="w-4 h-4 rounded-full bg-[#A855F7]/20 text-[#A855F7] dark:text-purple-400 text-[10px] font-bold flex items-center justify-center shrink-0">3</span><span id="lazy-step-3">脚本只做它显示出来的检查和改动；启动游戏后按快捷键打开控制台，再粘贴上方的指令，用前先备份存档。</span></div>
-      </div>
-
-      <!-- Code Block Preview -->
-      <div class="relative bg-zinc-950 text-emerald-400 rounded-2xl p-4 font-mono text-xs overflow-x-auto max-h-56 no-scrollbar border border-zinc-800">
-        <div class="absolute top-2 right-2 text-[10px] text-zinc-500 font-sans">Batch Script Preview</div>
-        <pre id="lazy-modal-code" class="whitespace-pre">REM 正在生成当前游戏的 .bat 脚本...</pre>
-      </div>
-
-      <!-- Modal Action Buttons -->
-      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
-        <div class="text-[11px] text-zinc-400">
-          <span id="lazy-adapted-label">当前游戏：</span><span id="lazy-modal-game-name" class="font-bold text-zinc-800 dark:text-zinc-200">赛博朋克2077</span>
-        </div>
-        <div class="flex items-center gap-2 w-full sm:w-auto">
-          <button onclick="copyBatScript()" id="btn-copy-bat" class="flex-1 sm:flex-none px-4 py-2.5 rounded-full bg-zinc-100 hover:bg-zinc-200 dark:bg-white/10 dark:hover:bg-white/20 text-zinc-800 dark:text-zinc-200 text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 border border-zinc-200/80 dark:border-white/10 cursor-pointer">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
-            <span>复制代码</span>
-          </button>
-          <button onclick="downloadBatScript()" class="flex-1 sm:flex-none px-5 py-2.5 rounded-full bg-[#A855F7] hover:bg-[#A855F7] text-white text-xs font-bold transition-all shadow-md shadow-blue-500/20 flex items-center justify-center gap-1.5 cursor-pointer">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-            <span>下载 .bat 脚本</span>
-          </button>
-        </div>
-      </div>
-
+      <label class="block text-xs">
+        <span class="block text-zinc-500 dark:text-zinc-400 mb-1" id="feedback-content-label">具体情况（必填）</span>
+        <textarea id="feedback-content" rows="4" maxlength="1000" class="w-full bg-zinc-50 dark:bg-black/30 border border-zinc-200/80 dark:border-white/10 focus:border-[#A855F7] rounded-xl p-3 text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none"></textarea>
+      </label>
+      <button onclick="submitFeedback()" id="feedback-submit-btn" class="w-full py-3 rounded-full bg-[#A855F7] hover:bg-purple-500 disabled:opacity-60 disabled:cursor-wait text-white font-bold text-xs transition-colors cursor-pointer">提交</button>
     </div>
   </div>
 
@@ -1390,17 +1336,14 @@
     </div>
   </div>
 
-  <!-- Include Bundled Database (snapshot of D1; rendered first, then refreshed from /api/v1/catalog) -->
-  <script src="data.js?v=20261124b"></script>
-  <script src="js/catalog-live.js?v=20261123"></script>
-  <!-- L-MOD Vault Modern API & Telemetry Client -->
-  <script src="js/vault-client.js"></script>
-  <!-- L-MOD Player Authentication & Identity Engine -->
-  <script src="js/vault-auth.js"></script>
-  <!-- L-MOD AI Copilot -->
-  <script src="ai_copilot.js?v=20261124"></script>
+  <!-- UI strings (zh-CN / zh-TW / en), generated by scripts/build_i18n_matrix.py -->
+  <script src="js/i18n.js?v=7c2834dc04"></script>
+  <!-- Game data: /api/v1/catalog list first, full game on demand; data.js snapshot only when the API is down -->
+  <script src="js/catalog-live.js?v=4b2c257763"></script>
+  <!-- Anonymous page analytics -->
+  <script src="js/vault-client.js?v=441747407f"></script>
   <!-- Site-wide emergency broadcast banner (/api/v1/radar/overview) -->
-  <script src="js/emergency-broadcast.js"></script>
+  <script src="js/emergency-broadcast.js?v=8438e6f780"></script>
 
   <!-- Application Logic -->
   <script>
@@ -1409,7 +1352,8 @@
     let currentSearch = '';
     let currentViewMode = 'gallery';
     let currentSort = 'recent'; // 默认按照最近更新排行
-    let allGames = window.GAMES_DATA || window.GAMES_DATABASE || [];
+    let allGames = [];                 // filled by bootCatalog(): the /api/v1/catalog list, or the data.js snapshot
+    let catalogStatus = 'loading';     // 'loading' | 'ready' | 'failed'
     let translations = window.TRANSLATIONS_DATA || {};
     let activeGame = null;
     let sidebarOpen = false;
@@ -1421,7 +1365,7 @@
     // THEME MANAGEMENT (Dark / Light Dual Color)
     // ==========================================
     function initTheme() {
-      const savedTheme = localStorage.getItem('lmod_theme');
+      const savedTheme = lsGet('lmod_theme');
       if (savedTheme) {
         applyTheme(savedTheme);
       } else {
@@ -1433,7 +1377,7 @@
     function toggleTheme() {
       const isDark = document.documentElement.classList.contains('dark');
       const newTheme = isDark ? 'light' : 'dark';
-      localStorage.setItem('lmod_theme', newTheme);
+      lsSet('lmod_theme', newTheme);
       applyTheme(newTheme);
       showToast(newTheme === 'dark' ? t('toastThemeDark') : t('toastThemeLight'));
     }
@@ -1479,14 +1423,14 @@
 
     const LANG_CONFIG = {
       'zh-CN': { flag: '🇨🇳', name: '简体中文' },
-      'en': { flag: '🇺🇸', name: 'English' },
       'zh-TW': { flag: '🇭🇰', name: '繁體中文' },
-      'ja': { flag: '🇯🇵', name: '日本語' },
-      'ko': { flag: '🇰🇷', name: '한국어' },
-      'ru': { flag: '🇷🇺', name: 'Русский' },
-      'de': { flag: '🇩🇪', name: 'Deutsch' },
-      'es': { flag: '🇪🇸', name: 'Español' }
+      'en': { flag: '🇺🇸', name: 'English' }
     };
+    // Languages the site no longer offers (2026-12): a saved choice falls back to English
+    const RETIRED_LANGS = ['ja', 'ko', 'ru', 'de', 'es'];
+
+    function lsGet(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
+    function lsSet(key, value) { try { window.localStorage.setItem(key, value); return true; } catch (e) { return false; } }
 
     function t(key, fallback = '') {
       if (translations[currentLang] && translations[currentLang][key] !== undefined) {
@@ -1499,7 +1443,11 @@
     }
 
     function initLanguage() {
-      const savedLang = localStorage.getItem('lmod_lang');
+      let savedLang = lsGet('lmod_lang');
+      if (RETIRED_LANGS.includes(savedLang)) {
+        savedLang = 'en';
+        lsSet('lmod_lang', 'en');
+      }
       if (savedLang && LANG_CONFIG[savedLang]) {
         currentLang = savedLang;
         const flagEl = document.getElementById('current-lang-flag');
@@ -1520,10 +1468,11 @@
     }
 
     function selectLanguage(langCode, flag, name) {
+      if (!LANG_CONFIG[langCode]) langCode = 'en';
+      flag = flag || LANG_CONFIG[langCode].flag;
+      name = name || LANG_CONFIG[langCode].name;
       currentLang = langCode;
-      try {
-        localStorage.setItem('lmod_lang', langCode);
-      } catch (e) {}
+      lsSet('lmod_lang', langCode);
       
       const flagEl = document.getElementById('current-lang-flag');
       const nameEl = document.getElementById('current-lang-name');
@@ -1606,6 +1555,58 @@
       });
     }
 
+    // ==========================================
+    // FAVORITES (this browser only: localStorage 'lmod_favorites', no account)
+    // Every read and write is guarded: private windows and blocked storage just mean
+    // favorites are not kept, the page itself keeps working.
+    // ==========================================
+    const FAVORITES_KEY = 'lmod_favorites';
+    let favoriteIds = loadFavorites();
+
+    function loadFavorites() {
+      try {
+        const list = JSON.parse(lsGet(FAVORITES_KEY) || '[]');
+        return new Set(Array.isArray(list) ? list.filter(id => typeof id === 'string' && /^[a-z0-9-]{1,64}$/.test(id)) : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function isFavorited(gameId) {
+      return favoriteIds.has(gameId);
+    }
+
+    function toggleFavorite(gameId, event) {
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      if (!gameId) return;
+      const adding = !favoriteIds.has(gameId);
+      if (adding) favoriteIds.add(gameId); else favoriteIds.delete(gameId);
+      const saved = lsSet(FAVORITES_KEY, JSON.stringify(Array.from(favoriteIds)));
+      updateHeartVisuals();
+      if (currentFilter === 'favorites') renderGames();
+      showToast(!saved ? t('favUnavailable') : (adding ? t('favAdded') : t('favRemoved')));
+    }
+
+    // Hearts on cards, list rows and the detail page; plus the count in the sidebar
+    function updateHeartVisuals() {
+      document.querySelectorAll('[data-fav-btn]').forEach(btn => {
+        const on = favoriteIds.has(btn.getAttribute('data-fav-btn'));
+        btn.classList.toggle('is-favorited', on);
+        btn.classList.toggle('text-purple-500', on);
+        btn.classList.toggle('dark:text-purple-400', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        const icon = btn.querySelector('.fav-heart-icon');
+        if (icon) icon.setAttribute('fill', on ? 'currentColor' : 'none');
+        const label = btn.querySelector('[data-fav-label]');
+        if (label) label.innerText = on ? t('detailFavDone') : t('detailFavAdd');
+      });
+      const badge = document.getElementById('sidebar-fav-badge');
+      if (badge) badge.innerText = String(favoriteIds.size);
+    }
+
     // Toggle Left Drawer
     function toggleSidebar() {
       const sidebar = document.getElementById('app-sidebar');
@@ -1670,18 +1671,12 @@
 
     // Routing Logic
     function handleRouting() {
+      if (catalogStatus === 'loading') return; // bootCatalog() routes once the game list is in
       const hash = window.location.hash || '#/';
       if (hash.startsWith('#/game/') || hash.startsWith('#game-')) {
         const gameId = hash.startsWith('#/game/') ? hash.replace('#/game/', '') : hash.replace('#game-', '');
         const game = allGames.find(g => g.id === gameId);
-        if (game && game._partial) {
-          // 快照里没有、刚从接口来的新游戏：先取整份数据再进详情（取不到就留在目录）
-          if (window.LmodCatalog) {
-            window.LmodCatalog.loadGame(allGames, gameId).then(() => {
-              if (!game._partial && (window.location.hash || '').indexOf(gameId) !== -1) handleRouting();
-            });
-          }
-        } else if (game) {
+        if (game) {
           if (currentRoute === 'catalog') {
             saveCatalogScroll(gameId);
           }
@@ -1733,10 +1728,10 @@
     function showDetailPage(game) {
       activeGame = game;
       document.getElementById('view-catalog').classList.add('hidden');
-      document.getElementById('view-game-detail').classList.remove('hidden');
+      const detailView = document.getElementById('view-game-detail');
+      detailView.classList.remove('hidden');
       const locTitle = (game.titles && game.titles[currentLang]) ? game.titles[currentLang] : game.title;
       document.getElementById('header-breadcrumb-title').innerText = locTitle;
-      renderGameDetailView(game);
       window.scrollTo({ top: 0, behavior: 'instant' });
 
       // Track game detail view
@@ -1744,62 +1739,56 @@
         window.LModTracker.trackPageView(game.id);
       }
 
-      // 内容先按快照显示，再向 /api/v1/catalog/:id 要这款游戏的最新整份数据，有变化才原地重画
-      loadGameFromApi(game.id);
+      // The list from /api/v1/catalog has the light fields only (_partial): show the header right away,
+      // hold the tabs until /api/v1/catalog/:id (or the data.js snapshot) brings the whole game.
+      renderGameDetailView(game);
+      if (!game._partial) {
+        detailView.classList.remove('is-loading');
+        return;
+      }
+      detailView.classList.add('is-loading');
+      setElTextById('detail-loading-text', t('loadingGame'));
+      const done = ok => {
+        if (activeGame !== game || currentRoute !== 'detail') return; // the reader already moved on
+        if (!ok) {
+          setElTextById('detail-loading-text', t('loadGameFailed'));
+          return;
+        }
+        detailView.classList.remove('is-loading');
+        renderGameDetailView(game);
+      };
+      if (!window.LmodCatalog) return done(false);
+      window.LmodCatalog.loadGame(allGames, game.id).then(done, () => done(false));
+    }
+
+    function setElTextById(id, text) {
+      const el = document.getElementById(id);
+      if (el && text !== undefined) el.innerText = text;
     }
 
     // ==========================================
-    // LIVE DATA: D1 → /api/v1/catalog (js/catalog-live.js)
+    // GAME DATA (js/catalog-live.js): one request for the first screen
+    // /api/v1/catalog (light list, D1 is the source) → full game on demand.
+    // Only when the API cannot be reached does the page load the data.js snapshot.
     // ==========================================
-    // 页面先用 data.js 的快照渲染；接口回来有变化才重画（后台保存后刷新页面就能看到）。接口不可用就一直用快照。
-    function refreshCatalogFromApi() {
-      if (!window.LmodCatalog) return;
-      window.LmodCatalog.refresh(allGames).then(changed => {
-        if (!changed) return;
+    function bootCatalog() {
+      if (!window.LmodCatalog) {
+        catalogStatus = 'failed';
+        renderGames();
+        return;
+      }
+      window.LmodCatalog.boot().then(result => {
+        allGames = result.games || [];
+        catalogStatus = allGames.length ? 'ready' : 'failed';
         renderGames();
         renderRecentSidebar();
         renderHomeRadar();
         renderRadarBroadcast();
-        const hash = window.location.hash || '';
-        const routedId = hash.startsWith('#/game/') ? hash.slice(7) : (hash.startsWith('#game-') ? hash.slice(6) : '');
-        if (currentRoute === 'detail' && activeGame && allGames.indexOf(activeGame) === -1) {
-          handleRouting(); // 正在看的游戏被后台隐藏了 → 回目录
-        } else if (routedId && currentRoute !== 'detail') {
-          handleRouting(); // 深链接指向快照里没有的新游戏 → 现在能打开了
-        }
-      });
-    }
-
-    function loadGameFromApi(gameId) {
-      if (!window.LmodCatalog) return;
-      window.LmodCatalog.loadGame(allGames, gameId).then(changed => {
-        if (!changed) return;
+        handleRouting();
+      }, () => {
+        catalogStatus = 'failed';
         renderGames();
-        renderRecentSidebar();
-        if (currentRoute === 'detail' && activeGame && activeGame.id === gameId) refreshDetailInPlace(activeGame);
       });
-    }
-
-    // 数据更新后原地重画详情：保留当前标签页、页内搜索词和滚动位置
-    function refreshDetailInPlace(game) {
-      const tab = ['console', 'mods', 'trainers', 'reviews'].find(name => {
-        const el = document.getElementById('detail-content-' + name);
-        return el && !el.classList.contains('hidden');
-      }) || 'console';
-      const searches = ['console-search-input', 'mods-search-input', 'hotkeys-search-input']
-        .map(id => [id, (document.getElementById(id) || {}).value || '']);
-      const y = window.scrollY;
-      renderGameDetailView(game);
-      setDetailTab(tab);
-      searches.forEach(([id, value]) => {
-        const el = document.getElementById(id);
-        if (!el || !value) return;
-        el.value = value;
-        el.dispatchEvent(new Event('input'));
-      });
-      const locTitle = (game.titles && game.titles[currentLang]) ? game.titles[currentLang] : game.title;
-      document.getElementById('header-breadcrumb-title').innerText = locTitle;
-      window.scrollTo({ top: y, behavior: 'instant' });
     }
 
     function resetToHome() {
@@ -1831,10 +1820,9 @@
         if (el && text !== undefined) el.innerText = text;
       };
 
-      // Sidebar: game library · radar · AI assistant · favorites
+      // Sidebar: game library · radar · favorites
       setElText('sidebar-nav-library', t('navLibrary'));
       setElText('sidebar-nav-radar', t('navRadarShort'));
-      setElText('sidebar-nav-ai', t('navAiAssistant'));
       setElText('sidebar-nav-fav', t('navFavorites'));
       setElText('sidebar-recents-label', t('navRecents'));
 
@@ -1854,6 +1842,8 @@
       if (listBtn) listBtn.title = t('viewList');
 
       // Hero
+      setElText('hero-title-lead', t('heroTitleLead'));
+      setElText('hero-title-accent', t('heroTitleAccent'));
       setElText('hero-subtitle', t('heroSubtitle'));
       const searchInput = document.getElementById('search-input');
       if (searchInput) searchInput.placeholder = t('searchPlaceholder');
@@ -1879,8 +1869,6 @@
       setElText('tab-text-reviews', t('tabTroubleshoot'));
 
       // Troubleshooting & feedback tab
-      setElText('troubleshoot-ai-btn', t('troubleshootAskAiBtn'));
-      setElText('troubleshoot-ai-desc', t('troubleshootAskAiDesc'));
       setElText('troubleshoot-feedback-btn', t('troubleshootFeedbackBtn'));
       setElText('troubleshoot-feedback-desc', t('troubleshootFeedbackDesc'));
 
@@ -1909,18 +1897,17 @@
       const hotkeysInput = document.getElementById('hotkeys-search-input');
       if (hotkeysInput) hotkeysInput.placeholder = t('trainerSearchPlaceholder');
 
-      // Modals: Lazy Door
+      // Optional console script (.bat), collapsed under the commands
       setElText('lazy-modal-tag', t('activatorTag'));
-      setElText('lazy-modal-subtitle', t('activatorDesc'));
+      setElText('bat-details-hint', t('batDetailsHint'));
       setElText('lazy-safe-title', t('activatorSafeNotice'));
       setElText('lazy-safe-desc', t('activatorSafeDesc'));
       setElText('lazy-steps-title', t('activatorGuideTitle'));
       setElText('lazy-step-2', t('activatorStep2'));
       syncConsoleGuideTexts(activeGame);
-      setElText('lazy-adapted-label', t('activatorAdapted'));
       setElText('lazy-btn-copy', t('activatorCopyCode'));
       setElText('lazy-btn-download', t('activatorDownloadBat'));
-      setElText('lazy-btn-close', t('activatorClose'));
+      if (activeGame) renderBatScript(activeGame);
 
       setElText('trainer-btn-copy-cmd', t('copyCmdBtn'));
       if (activeGame) renderTrainerTab(activeGame);
@@ -1934,8 +1921,25 @@
       setElText('mod-modal-btn-nexus', t('modNexusBtn'));
       setElText('mod-modal-btn-close', t('modClose'));
 
+      // Anonymous feedback modal
+      setElText('feedback-title', t('troubleshootFeedbackBtn'));
+      setElText('feedback-subtitle', t('feedbackAnonNote'));
+      setElText('feedback-game-label', t('feedbackGameLabel'));
+      setElText('feedback-category-label', t('feedbackCategoryLabel'));
+      setElText('feedback-content-label', t('feedbackContentLabel'));
+      setElText('feedback-submit-btn', t('feedbackSubmit'));
+      const fbCategory = document.getElementById('feedback-category');
+      if (fbCategory) {
+        const fbLabels = { bug_report: t('feedbackCatBug'), mod_request: t('feedbackCatRequest'), comment: t('feedbackCatComment') };
+        Array.from(fbCategory.options).forEach(opt => { if (fbLabels[opt.value]) opt.textContent = fbLabels[opt.value]; });
+      }
+
+      // Detail-page favorite button + sidebar count follow the language too
+      updateHeartVisuals();
+
       // Footer
       setElText('footer-note', t('footerNote'));
+      setElText('footer-tagline', t('footerTagline'));
 
       // Theme toggle
       const themeBtn = document.getElementById('theme-toggle-btn');
@@ -2110,6 +2114,18 @@
       const listCon = document.getElementById('games-list-container');
       galleryCon.innerHTML = '';
       listCon.innerHTML = '';
+      const countEl = document.getElementById('games-count-display');
+
+      // First screen: placeholder cards until /api/v1/catalog (or the snapshot) answers
+      if (catalogStatus !== 'ready') {
+        if (countEl) countEl.innerText = catalogStatus === 'loading' ? t('loadingCatalog') : t('loadCatalogFailed');
+        if (catalogStatus === 'loading') {
+          galleryCon.innerHTML = '<div class="card-skeleton"></div>'.repeat(6);
+        } else {
+          galleryCon.innerHTML = `<div class="sm:col-span-2 lg:col-span-3 rounded-[24px] p-8 border border-dashed border-zinc-200/80 dark:border-white/10 text-center text-sm text-zinc-500 dark:text-zinc-400">${escHtml(t('loadCatalogFailed'))}</div>`;
+        }
+        return;
+      }
 
       let filtered = allGames.filter(game => {
         if (currentFilter === 'certified' && game.rank > 14) return false;
@@ -2117,6 +2133,7 @@
         if (currentFilter === 'console' && !game.hasConsole) return false;
         if (currentFilter === 'mods' && !game.hasMods) return false;
         if (currentFilter === 'trainers' && !game.hasTrainer) return false;
+        if (currentFilter === 'favorites' && !favoriteIds.has(game.id)) return false;
         if (currentFilter.indexOf('radar-') === 0 && radarStateOf(game).status !== currentFilter.slice(6)) return false;
 
         if (currentSearch) {
@@ -2201,58 +2218,34 @@
       else if (currentFilter === 'console') filterTag = ` (${t('filterConsole')})`;
       else if (currentFilter === 'mods') filterTag = ` (${t('filterMods')})`;
       else if (currentFilter === 'trainers') filterTag = ` (${t('filterTrainers')})`;
+      else if (currentFilter === 'favorites') filterTag = ` (${t('filterFavorites')})`;
       else if (currentFilter.indexOf('radar-') === 0) {
         const radarFilterKey = { green: 'statusCompatibleShort', yellow: 'statusWarningShort', red: 'statusBrokenShort', unchecked: 'statusUncheckedShort' }[currentFilter.slice(6)];
         if (radarFilterKey) filterTag = ` (${t(radarFilterKey)})`;
       }
 
       const countBadgeTemplate = t('catalogCountBadge') || '共收录 {total} 款单机神作 • 当前显示 {count} 款{filter}';
-      document.getElementById('games-count-display').innerText = countBadgeTemplate
+      countEl.innerText = countBadgeTemplate
         .replace('{total}', allGames.length)
         .replace('{count}', filtered.length)
         .replace('{filter}', filterTag);
 
-      function computeHeatTier(game) {
-        if (game.heatTier) return game.heatTier;
-        const d = parseDownloads(game.nexusStats ? game.nexusStats.totalDownloads : null);
-        const rank = game.rank || 99;
-        if (d >= 75 || rank <= 10) return 'solar';
-        if (d >= 45 || rank <= 25) return 'violet';
-        if (d >= 30 || rank <= 60) return 'cyan';
-        return 'emerald';
+      if (currentFilter === 'favorites' && filtered.length === 0) {
+        galleryCon.innerHTML = `<div class="sm:col-span-2 lg:col-span-3 rounded-[24px] p-8 border border-dashed border-zinc-200/80 dark:border-white/10 text-center text-sm text-zinc-500 dark:text-zinc-400">${escHtml(t('favEmpty'))}</div>`;
+        listCon.innerHTML = galleryCon.innerHTML;
+        return;
       }
 
+      const updatedLabel = t('cardUpdatedLabel');
+      const favTitle = escHtml(t('favBtnTitle'));
+      const heartSvg = size => `<svg class="fav-heart-icon ${size} transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>`;
+
       filtered.forEach(game => {
-        const localizedTitle = game.titles && game.titles[currentLang] ? game.titles[currentLang] : game.title;
-        const downloads = (game.nexusStats && game.nexusStats.totalDownloads) || '';
-        const rating = (game.steamRating || '90%').split(' ')[0];
-        const isCertified = game.rank <= 14;
+        const localizedTitle = escHtml(game.titles && game.titles[currentLang] ? game.titles[currentLang] : game.title);
         const radarState = radarStateOf(game);
+        const facts = cardFactsOf(game, radarState);
 
-        // 1. POKÉMON HOLOGRAPHIC FOIL TRADING CARD (4-Tier Heat Engine)
-        const tier = computeHeatTier(game);
-        let heatBadgeText = t('cardHeatEmerald');
-        let heatBadgeClass = 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30';
-        let starBadgeClass = 'from-emerald-500 to-teal-300 text-emerald-950';
-        let titleHoverClass = 'group-hover:text-emerald-600 dark:group-hover:text-emerald-400';
-
-        if (tier === 'solar') {
-          heatBadgeText = t('cardHeatSolar');
-          heatBadgeClass = 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30';
-          starBadgeClass = 'from-amber-500 to-yellow-300 text-amber-950';
-          titleHoverClass = 'group-hover:text-amber-500 dark:group-hover:text-amber-400';
-        } else if (tier === 'violet') {
-          heatBadgeText = t('cardHeatViolet');
-          heatBadgeClass = 'bg-purple-500/15 text-purple-600 dark:text-purple-300 border-purple-500/30';
-          starBadgeClass = 'from-purple-600 to-pink-400 text-purple-950';
-          titleHoverClass = 'group-hover:text-purple-600 dark:group-hover:text-purple-400';
-        } else if (tier === 'cyan') {
-          heatBadgeText = t('cardHeatCyan');
-          heatBadgeClass = 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border-cyan-500/30';
-          starBadgeClass = 'from-cyan-500 to-sky-300 text-cyan-950';
-          titleHoverClass = 'group-hover:text-cyan-600 dark:group-hover:text-cyan-400';
-        }
-
+        // 1. GALLERY CARD — only what differs between games: radar state, trainer date, console
         const cardWrap = document.createElement('div');
         cardWrap.className = 'pokemon-card-container';
         cardWrap.setAttribute('data-holo-card', '');
@@ -2262,17 +2255,7 @@
         card.id = `game-card-${game.id}`;
         card.href = `#/game/${game.id}`;
         card.onclick = (e) => navigateToGame(game.id, e);
-        card.className = `pokemon-card tier-${tier} group relative p-4 flex flex-col justify-between h-[510px] cursor-pointer`;
-
-        const coreExtenderLabel = t('cardAbilityCore');
-        const cleanTrainerLabel = t('cardAbilityTrainer');
-        const batScriptLabel = t('cardAbilityBat');
-        const coreStatus = game.hasMods ? t('statusExtenderReady') : t('statusExtenderPending');
-        const trainerStatus = game.hasTrainer ? t('statusTrainerReady') : t('statusTrainerOfficial');
-        const batStatus = isCertified ? t('statusAutoInject') : t('statusVerifying');
-        const pullsSuffix = t('downloadsPullSuffix');
-        const illusCredit = t('cardIllustrator');
-        const updatedLabel = t('cardUpdatedLabel');
+        card.className = 'pokemon-card group relative p-4 flex flex-col cursor-pointer';
 
         card.innerHTML = `
           <!-- 全息彩虹镭射层 (Rainbow Holo Foil) -->
@@ -2280,93 +2263,42 @@
           <!-- 卡套高光漫射层 (Specular Glare) -->
           <div class="holo-glare-layer"></div>
 
-          <div>
-            <!-- 卡牌头部：序号、热度徽章与最近更新对齐 -->
-            <div class="flex items-center justify-between pb-2.5 border-b border-black/5 dark:border-white/10 text-xs font-mono-tech">
-              <div class="flex items-center gap-2">
-                <span class="font-bold text-zinc-900 dark:text-white tracking-wider">#${game.rank} // 100</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${heatBadgeClass}">
-                  ${heatBadgeText}
-                </span>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <div class="flex items-center gap-1.5 text-[10px] text-zinc-600 dark:text-slate-300 font-bold">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_6px_#10b981]"></span>
-                  <span>${updatedLabel}: ${game.lastUpdated || '2026-10-26'}</span>
-                </div>
-                <!-- Heart Favorite Button -->
-                <button 
-                  type="button" 
-                  data-fav-btn="${game.id}" 
-                  onclick="window.LModAuth && window.LModAuth.toggleFavorite('${game.id}', event)" 
-                  title="收藏此单机神作"
-                  class="fav-toggle-btn p-1 rounded-full hover:bg-purple-500/20 text-zinc-400 dark:text-zinc-500 hover:text-purple-500 dark:hover:text-purple-400 transition-all cursor-pointer relative z-20"
-                >
-                  <svg class="fav-heart-icon w-3.5 h-3.5 transition-transform hover:scale-125" fill="${window.LModAuth && window.LModAuth.isFavorited(game.id) ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
-                  </svg>
-                </button>
-              </div>
-            </div>
+          <div class="flex items-center justify-between text-xs font-mono-tech">
+            <span class="font-bold text-zinc-900 dark:text-white tracking-wider">#${game.rank}</span>
+            <button type="button" data-fav-btn="${game.id}" onclick="toggleFavorite('${game.id}', event)" title="${favTitle}" aria-label="${favTitle}"
+              class="fav-toggle-btn p-1 rounded-full hover:bg-purple-500/20 text-zinc-400 dark:text-zinc-500 hover:text-purple-500 dark:hover:text-purple-400 transition-all cursor-pointer relative z-30">
+              ${heartSvg('w-4 h-4 hover:scale-125')}
+            </button>
+          </div>
 
-            <!-- 卡牌核心：金属箔框海报窗 (Artwork Window) -->
-            <div class="card-foil-border my-3 overflow-hidden shadow-md">
-              <div class="relative h-44 w-full overflow-hidden bg-black rounded-[14px]">
-                ${game.headerImage ? `
-                  <img src="${game.headerImage}" alt="${game.title}" loading="lazy" class="w-full h-full object-cover filter brightness-100 group-hover:scale-105 transition-transform duration-500" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
-                ` : ''}
-                <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-900 text-3xl font-extrabold text-zinc-500" style="${game.headerImage ? 'display:none' : 'display:flex'}">
-                  ${game.title.charAt(0)}
-                </div>
-                <div class="absolute bottom-2 left-2 px-2 py-0.5 bg-black/80 text-purple-300 font-mono-tech text-[10px] border border-purple-500/40 rounded">
-                  ${game.developer || ''}
-                </div>
-                <div class="absolute top-2 right-2 px-2 py-0.5 bg-black/80 ${RADAR_BADGE_CLASS[radarState.status]} font-mono-tech text-[10px] border rounded font-bold" title="${escHtml(radarState.reasonText)}">
-                  ${escHtml(radarState.shortText)}
-                </div>
-              </div>
-            </div>
-
-            <!-- 卡牌标题与副标 -->
-            <h2 class="font-display text-2xl text-zinc-900 dark:text-white tracking-wide ${titleHoverClass} transition-colors line-clamp-1">${localizedTitle}</h2>
-            <p class="text-[11px] text-zinc-500 dark:text-slate-400 font-mono-tech line-clamp-1 mt-0.5">${game.title} • ${game.releaseYear}</p>
-
-            <!-- 宝可梦式技能战力槽 (Abilities / Moves Tray) -->
-            <div class="ability-tray p-3 mt-3 space-y-2 text-xs font-mono-tech">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-1.5 text-zinc-600 dark:text-slate-300 font-semibold">
-                  <span class="text-purple-600 dark:text-purple-400">⚔</span>
-                  <span>${coreExtenderLabel}</span>
-                </div>
-                <span class="text-zinc-900 dark:text-white font-bold">${coreStatus}</span>
-              </div>
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-1.5 text-zinc-600 dark:text-slate-300 font-semibold">
-                  <span class="text-emerald-600 dark:text-emerald-400">🛡</span>
-                  <span>${cleanTrainerLabel}</span>
-                </div>
-                <span class="text-purple-600 dark:text-purple-300 font-bold">${trainerStatus}</span>
-              </div>
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-1.5 text-zinc-600 dark:text-slate-300 font-semibold">
-                  <span class="text-amber-600 dark:text-amber-400">⚡</span>
-                  <span>${batScriptLabel}</span>
-                </div>
-                <span class="text-emerald-600 dark:text-emerald-400 font-bold">${batStatus}</span>
+          <div class="card-foil-border my-3 overflow-hidden shadow-md">
+            <div class="relative h-40 w-full overflow-hidden bg-black rounded-[14px]">
+              ${game.headerImage ? `
+                <img src="${escHtml(game.headerImage)}" alt="${escHtml(game.title)}" loading="lazy" decoding="async" width="460" height="215" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+              ` : ''}
+              <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-900 text-3xl font-extrabold text-zinc-500" style="${game.headerImage ? 'display:none' : 'display:flex'}">
+                ${escHtml(String(game.title || '?').charAt(0))}
               </div>
             </div>
           </div>
 
-          <!-- 卡牌底部铭牌与稀有度防伪戳 -->
-          <div class="pt-3 border-t border-black/5 dark:border-white/10 flex items-center justify-between text-[11px] font-mono-tech text-zinc-500 dark:text-slate-400">
-            <span>${illusCredit}</span>
-            <div class="flex items-center gap-2">
-              ${downloads ? `<span class="text-zinc-900 dark:text-white font-bold">${downloads} ${pullsSuffix}</span>` : ''}
-              <span class="w-4 h-4 rounded-full bg-gradient-to-tr ${starBadgeClass} flex items-center justify-center text-[9px] font-extrabold shadow-sm">
-                ★
-              </span>
+          <h2 class="font-display text-lg text-zinc-900 dark:text-white group-hover:text-[#A855F7] dark:group-hover:text-purple-400 transition-colors line-clamp-1">${localizedTitle}</h2>
+          <p class="text-[11px] text-zinc-500 dark:text-slate-400 font-mono-tech line-clamp-1 mt-0.5">${escHtml(game.title)}${game.releaseYear ? ` • ${escHtml(game.releaseYear)}` : ''}${game.developer ? ` • ${escHtml(game.developer)}` : ''}</p>
+
+          <dl class="ability-tray p-3 mt-3 space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-3" title="${escHtml(radarState.reasonText)}">
+              <dt class="text-zinc-500 dark:text-slate-400 shrink-0">${escHtml(t('cardRadarLabel'))}</dt>
+              <dd class="font-bold text-right truncate ${CARD_RADAR_TEXT_CLASS[radarState.status]}">${escHtml(radarState.shortText)}</dd>
             </div>
-          </div>
+            <div class="flex items-center justify-between gap-3">
+              <dt class="text-zinc-500 dark:text-slate-400 shrink-0">${escHtml(t('cardTrainerLabel'))}</dt>
+              <dd class="font-semibold text-right truncate ${facts.trainerClass}">${escHtml(facts.trainerText)}</dd>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <dt class="text-zinc-500 dark:text-slate-400 shrink-0">${escHtml(t('cardConsoleLabel'))}</dt>
+              <dd class="font-semibold text-right truncate ${facts.consoleClass}">${escHtml(facts.consoleText)}</dd>
+            </div>
+          </dl>
         `;
         cardWrap.appendChild(card);
         galleryCon.appendChild(cardWrap);
@@ -2376,37 +2308,52 @@
         listRow.id = `game-list-row-${game.id}`;
         listRow.href = `#/game/${game.id}`;
         listRow.onclick = (e) => navigateToGame(game.id, e);
-        listRow.className = 'group flex items-center justify-between p-3.5 px-4 rounded-2xl bg-white/70 dark:bg-transparent hover:bg-white dark:hover:bg-white/5 transition-all border border-zinc-200/60 dark:border-transparent hover:border-zinc-300 dark:hover:border-white/10 shadow-none hover:shadow-sm';
+        listRow.className = 'group flex items-center justify-between gap-3 p-3.5 px-4 rounded-2xl bg-white/70 dark:bg-transparent hover:bg-white dark:hover:bg-white/5 transition-all border border-zinc-200/60 dark:border-transparent hover:border-zinc-300 dark:hover:border-white/10 shadow-none hover:shadow-sm';
 
         listRow.innerHTML = `
-          <div class="flex items-center space-x-3.5">
-            <span class="font-mono-tech text-xs font-bold px-2 py-0.5 rounded-full border ${heatBadgeClass}">#${game.rank}</span>
-            <div>
-              <div class="font-bold text-sm text-zinc-900 dark:text-white group-hover:text-purple-500 transition-colors">${localizedTitle}</div>
-              <div class="text-[11px] text-zinc-400 font-mono-tech">${game.title} • ${updatedLabel}: ${game.lastUpdated || '2026-10-26'}</div>
+          <div class="flex items-center space-x-3.5 min-w-0">
+            <span class="font-mono-tech text-xs font-bold px-2 py-0.5 rounded-full border border-zinc-200/80 dark:border-white/10 text-zinc-600 dark:text-zinc-300 shrink-0">#${game.rank}</span>
+            <div class="min-w-0">
+              <div class="font-bold text-sm text-zinc-900 dark:text-white group-hover:text-purple-500 transition-colors truncate">${localizedTitle}</div>
+              <div class="text-[11px] text-zinc-400 truncate">${escHtml(game.title)} • ${escHtml(t('cardTrainerLabel'))}: ${escHtml(facts.trainerText)} • ${escHtml(t('cardConsoleLabel'))}: ${escHtml(facts.consoleText)}</div>
             </div>
           </div>
-          <div class="flex items-center space-x-3">
-            <button 
-              type="button" 
-              data-fav-btn="${game.id}" 
-              onclick="window.LModAuth && window.LModAuth.toggleFavorite('${game.id}', event)" 
-              title="收藏此单机神作"
-              class="fav-toggle-btn p-1.5 rounded-full hover:bg-purple-500/20 text-zinc-400 dark:text-zinc-500 hover:text-purple-500 dark:hover:text-purple-400 transition-all cursor-pointer"
-            >
-              <svg class="fav-heart-icon w-4 h-4" fill="${window.LModAuth && window.LModAuth.isFavorited(game.id) ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
-              </svg>
+          <div class="flex items-center space-x-3 shrink-0">
+            <span class="text-xs font-bold hidden sm:inline ${CARD_RADAR_TEXT_CLASS[radarState.status]}" title="${escHtml(radarState.reasonText)}">${escHtml(radarState.shortText)}</span>
+            <button type="button" data-fav-btn="${game.id}" onclick="toggleFavorite('${game.id}', event)" title="${favTitle}" aria-label="${favTitle}"
+              class="fav-toggle-btn p-1.5 rounded-full hover:bg-purple-500/20 text-zinc-400 dark:text-zinc-500 hover:text-purple-500 dark:hover:text-purple-400 transition-all cursor-pointer">
+              ${heartSvg('w-4 h-4')}
             </button>
-            ${downloads ? `<span class="text-xs font-mono-tech text-zinc-500 hidden sm:inline">${downloads} ${pullsSuffix}</span>` : ''}
-            <span class="text-xs text-purple-600 dark:text-purple-400 font-mono-tech">${t('viewDetailCardBtn')} →</span>
           </div>
         `;
         listCon.appendChild(listRow);
       });
 
-      if (window.LModAuth) window.LModAuth.updateHeartVisuals();
+      updateHeartVisuals();
       init3DCardPhysics();
+    }
+
+    // Card colours for the radar line (same four states as the radar page)
+    const CARD_RADAR_TEXT_CLASS = {
+      green: 'text-emerald-600 dark:text-emerald-400',
+      yellow: 'text-amber-600 dark:text-amber-400',
+      red: 'text-red-600 dark:text-red-400',
+      unchecked: 'text-zinc-500 dark:text-zinc-400'
+    };
+
+    // The two per-game facts on a card besides the radar: the trainer's last update and the console.
+    // The list from /api/v1/catalog carries trainerUpdatedAt; the full data (snapshot) has trainerInfo.lastUpdated.
+    function cardFactsOf(game, radarState) {
+      const trainerDate = game.trainerUpdatedAt || (game.trainerInfo && game.trainerInfo.lastUpdated) || '';
+      const trainerText = !game.hasTrainer ? t('cardTrainerNone')
+        : (trainerDate ? t('cardTrainerUpdated').replace('{date}', trainerDate) : t('cardTrainerListed'));
+      const key = game.consoleShortcut ? String(game.consoleShortcut).split(' ')[0] : '~';
+      return {
+        trainerText,
+        trainerClass: game.hasTrainer ? 'text-zinc-900 dark:text-white' : 'text-zinc-400 dark:text-zinc-500',
+        consoleText: game.hasConsole ? t('cardConsoleYes').replace('{key}', key) : t('cardConsoleNo'),
+        consoleClass: game.hasConsole ? 'text-zinc-900 dark:text-white' : 'text-zinc-400 dark:text-zinc-500'
+      };
     }
 
     function init3DCardPhysics() {
@@ -2520,9 +2467,13 @@
       const hotkeysInput = document.getElementById('hotkeys-search-input');
       if (hotkeysInput) hotkeysInput.value = '';
 
-      // TAB 1: Console Setup
-      const lazyBtn = document.getElementById('btn-open-lazy-door');
-      if (lazyBtn) lazyBtn.style.display = (game.hasConsole || game.batScript) ? 'flex' : 'none';
+      // TAB 1: Console Setup (the optional .bat is a collapsed section, closed again for every game)
+      const batDetails = document.getElementById('bat-details');
+      if (batDetails) {
+        batDetails.open = false;
+        batDetails.style.display = (game.hasConsole || game.batScript) ? '' : 'none';
+      }
+      renderBatScript(game);
       document.getElementById('detail-shortcut-key').innerText = game.hasConsole
         ? (game.consoleShortcut ? game.consoleShortcut.split(' ')[0] : '~')
         : t('consoleStatusNone');
@@ -2538,23 +2489,10 @@
       renderRadarCard(game);
       renderConsoleCategories(game.consoleCategories || []);
 
-      // Sync Detail Favorite Heart Button State
+      // Detail favorite button (local favorites; updateHeartVisuals sets the heart and the label)
       const detailFavBtn = document.getElementById('detail-fav-btn');
-      const detailFavText = document.getElementById('detail-fav-text');
-      if (detailFavBtn && window.LModAuth) {
-        detailFavBtn.setAttribute('data-fav-btn', game.id);
-        const isFav = window.LModAuth.isFavorited(game.id);
-        const icon = detailFavBtn.querySelector('.fav-heart-icon');
-        if (isFav) {
-          detailFavBtn.classList.add('text-purple-400');
-          if (icon) icon.setAttribute('fill', 'currentColor');
-          if (detailFavText) detailFavText.innerText = '已收藏';
-        } else {
-          detailFavBtn.classList.remove('text-purple-400');
-          if (icon) icon.setAttribute('fill', 'none');
-          if (detailFavText) detailFavText.innerText = '收藏单机';
-        }
-      }
+      if (detailFavBtn) detailFavBtn.setAttribute('data-fav-btn', game.id);
+      updateHeartVisuals();
 
       // TAB 2: Mods Setup
       document.getElementById('detail-mod-path').innerText = game.modInstallPath || 'GameDirectory\\Mods';
@@ -2563,7 +2501,7 @@
       // TAB 3: FLiNG Trainer Setup
       renderTrainerTab(game);
 
-      // TAB 4: Troubleshooting & feedback is static markup (askSmartAssistant / openFeedbackModal)
+      // TAB 4: Troubleshooting & feedback is static markup (openFeedbackModal)
 
       setDetailTab('console');
     }
@@ -3100,13 +3038,6 @@
       if (targetEl) targetEl.classList.remove('hidden');
     }
 
-    // "Ask AI to troubleshoot": opens the AI assistant drawer; it picks up the game from the #/game/<id> route.
-    function askSmartAssistant() {
-      if (window.LMOD_AI_COPILOT && typeof window.LMOD_AI_COPILOT.openDrawer === 'function') {
-        window.LMOD_AI_COPILOT.openDrawer();
-      }
-    }
-
     // ==========================================
     // SCENARIO PACKAGES (场景指令套餐)
     // ==========================================
@@ -3325,7 +3256,7 @@
           <div class="flex items-center justify-between gap-4 flex-wrap">
             <div class="flex items-center space-x-3.5">
               <div class="w-11 h-11 rounded-full overflow-hidden border-2 border-[#A855F7]/40 shrink-0 shadow-sm">
-                <img src="avatar.jpg" alt="老L" class="w-full h-full object-cover">
+                <img src="avatar.webp" alt="老L" width="44" height="44" class="w-full h-full object-cover">
               </div>
               <div>
                 <div class="flex items-center space-x-2 flex-wrap">
@@ -3488,7 +3419,7 @@
     // Top ticker: red only (contract 7.2), same as the radar page.
     function renderRadarBroadcast() {
       const box = document.getElementById('broadcast-bar-items');
-      if (!box) return;
+      if (!box || catalogStatus !== 'ready') return; // keep the static line until the game list is in
       const items = (allGames || []).map(g => ({ g, r: radarStateOf(g) }))
         .filter(x => x.r.status === 'red')
         .sort((a, b) => a.g.rank - b.g.rank)
@@ -3500,9 +3431,10 @@
       box.innerHTML = items.length ? items.join('<span class="text-zinc-600">|</span>') : `<span>${escHtml(t('radarTickerEmpty'))}</span>`;
     }
 
-    // Home radar line: count per state (each one filters the catalog) + last check, from GAMES_DATA.
+    // Home radar line: count per state (each one filters the catalog) + last check, from the game list.
     // The unchecked count only shows when some games have no radar record.
     function renderHomeRadar() {
+      const ready = catalogStatus === 'ready'; // counts stay "—" until the game list is in
       const counts = { green: 0, yellow: 0, red: 0, unchecked: 0 };
       let lastChecked = null;
       (allGames || []).forEach(g => {
@@ -3516,15 +3448,15 @@
       [['red', 'statusBrokenShort', 'statusBrokenDesc'], ['yellow', 'statusWarningShort', 'statusWarningDesc'],
        ['green', 'statusCompatibleShort', 'statusCompatibleDesc'], ['unchecked', 'statusUncheckedShort', 'statusUncheckedDesc']].forEach(([st, label, desc]) => {
         set(`home-radar-${st}-label`, t(label));
-        set(`home-radar-${st}-count`, String(counts[st]));
+        set(`home-radar-${st}-count`, ready ? String(counts[st]) : '—');
         const chip = document.getElementById(`home-radar-${st}`);
         if (chip) {
           chip.title = t(desc);
-          if (st === 'unchecked') chip.classList.toggle('hidden', counts.unchecked === 0);
+          if (st === 'unchecked') chip.classList.toggle('hidden', !ready || counts.unchecked === 0);
         }
       });
       const day = radarDay(lastChecked);
-      set('home-radar-meta', day ? `${t('radarFieldLastChecked')} ${day}` : t('statusInspectionDesc'));
+      set('home-radar-meta', !ready ? '' : (day ? `${t('radarFieldLastChecked')} ${day}` : t('statusInspectionDesc')));
     }
 
     // ==========================================
@@ -3561,42 +3493,14 @@
       const put = (id, text) => { const el = document.getElementById(id); if (el && text !== undefined) el.innerText = text; };
       put('detail-console-guide-title', consoleGuideTitleFor(game));
       put('detail-btn-lazy-door', lazyDoorLabelFor(game));
-      put('lazy-modal-title', noConsole ? t('helperBatTitle') : t('activatorTitle'));
       put('lazy-step-1', noConsole ? t('helperBatStep1') : t('activatorStep1'));
       put('lazy-step-3', noConsole ? t('helperBatStep3') : t('activatorStep3'));
     }
 
-    function openLazyDoorModal() {
-      if (!activeGame) return;
-      syncConsoleGuideTexts(activeGame);
-      const modal = document.getElementById('lazy-door-modal');
-      const card = document.getElementById('lazy-door-card');
+    // Fill the collapsed .bat section for this game (plain text, shown in full before anyone downloads it)
+    function renderBatScript(game) {
       const codePre = document.getElementById('lazy-modal-code');
-      const gameName = document.getElementById('lazy-modal-game-name');
-      const locTitle = (activeGame.titles && activeGame.titles[currentLang]) ? activeGame.titles[currentLang] : activeGame.title;
-
-      if (gameName) gameName.innerText = `《${locTitle}》`;
-      const batCode = activeGame.batScript || generateDynamicBatScript(activeGame);
-      if (codePre) codePre.innerText = batCode;
-
-      modal.classList.remove('hidden');
-      setTimeout(() => {
-        card.classList.remove('scale-95');
-        card.classList.add('scale-100');
-      }, 10);
-    }
-
-    function closeLazyDoorModal() {
-      const modal = document.getElementById('lazy-door-modal');
-      const card = document.getElementById('lazy-door-card');
-      if (!modal) return;
-      if (card) {
-        card.classList.remove('scale-100');
-        card.classList.add('scale-95');
-      }
-      setTimeout(() => {
-        modal.classList.add('hidden');
-      }, 150);
+      if (codePre && game) codePre.innerText = game.batScript || generateDynamicBatScript(game);
     }
 
     function downloadBatScript() {
@@ -3671,10 +3575,68 @@ pause`;
     // ESC key listener to close modals
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') {
-        closeLazyDoorModal();
+        closeFeedbackModal();
         closeModModal();
       }
     });
+
+    // ==========================================
+    // ANONYMOUS FEEDBACK → /api/v1/community/feedback (no account, no contact details)
+    // ==========================================
+    function openFeedbackModal(gameId) {
+      const modal = document.getElementById('feedback-modal');
+      const gameInput = document.getElementById('feedback-game-id');
+      if (gameInput) gameInput.value = gameId || 'global';
+      if (modal) modal.classList.remove('hidden');
+      const box = document.getElementById('feedback-content');
+      if (box) setTimeout(() => box.focus(), 30);
+    }
+
+    function closeFeedbackModal() {
+      const modal = document.getElementById('feedback-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function submitFeedback() {
+      const content = (document.getElementById('feedback-content')?.value || '').trim();
+      if (!content) {
+        showToast(t('feedbackEmpty'));
+        return;
+      }
+      const btn = document.getElementById('feedback-submit-btn');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = t('feedbackSubmitting');
+      }
+      const base = window.LmodCatalog ? window.LmodCatalog.apiBase() : '';
+      try {
+        const res = await fetch(`${base}/api/v1/community/feedback`, {
+          method: 'POST',
+          credentials: 'omit',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            game_id: document.getElementById('feedback-game-id')?.value || null,
+            category: document.getElementById('feedback-category')?.value || 'bug_report',
+            content
+          })
+        });
+        const json = await res.json().catch(() => null);
+        if (res.ok && json && json.code === 0) {
+          showToast(t('feedbackThanks'));
+          closeFeedbackModal();
+          document.getElementById('feedback-content').value = '';
+        } else {
+          showToast(t('feedbackFailed'));
+        }
+      } catch (err) {
+        showToast(t('feedbackFailed'));
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = t('feedbackSubmit');
+        }
+      }
+    }
 
     function copyText(text, customSuccessMsg) {
       const successMsg = customSuccessMsg || translations[currentLang]?.copiedSuccess || "已复制到剪贴板！游戏中直接粘贴即可";
@@ -3725,10 +3687,16 @@ pause`;
     function initWeChatCheck() {
       const ua = (navigator.userAgent || '').toLowerCase();
       const isWeChat = ua.includes('micromessenger') || window.location.search.includes('wechat=1') || window.location.search.includes('wx=1');
+      if (isWeChat) {
+        const thumb = document.getElementById('wechat-share-thumb');
+        if (thumb) thumb.src = 'avatar.jpg';
+      }
       const banner = document.getElementById('wechat-safe-banner');
       if (!banner) return;
       if (isWeChat) {
-        if (sessionStorage.getItem('lmod_wx_dismissed') === '1') return;
+        let dismissed = false;
+        try { dismissed = sessionStorage.getItem('lmod_wx_dismissed') === '1'; } catch (e) {}
+        if (dismissed) return;
         banner.classList.remove('hidden');
         requestAnimationFrame(() => {
           banner.classList.remove('-translate-y-full');
@@ -3745,7 +3713,7 @@ pause`;
         setTimeout(() => {
           banner.classList.add('hidden');
         }, 450);
-        sessionStorage.setItem('lmod_wx_dismissed', '1');
+        try { sessionStorage.setItem('lmod_wx_dismissed', '1'); } catch (e) {}
       }
     }
 
@@ -3753,18 +3721,14 @@ pause`;
 
     function init() {
       initTheme();
-      if (window.GAMES_DATA) allGames = window.GAMES_DATA;
-      else if (window.GAMES_DATABASE) allGames = window.GAMES_DATABASE;
       if (window.TRANSLATIONS_DATA) translations = window.TRANSLATIONS_DATA;
       initLanguage();
       renderUI();
       syncSidebarNav(currentFilter);
-      renderGames();
-      renderRecentSidebar();
-      handleRouting();
+      renderGames();          // placeholder cards until the list arrives
       initWeChatCheck();
-      // 游戏内容的真源是 D1：先用上面的快照渲染，再向接口要最新的（雷达/修改器字段仍以快照为准，见 js/catalog-live.js）
-      refreshCatalogFromApi();
+      // 游戏内容的真源是 D1：首屏只拉 /api/v1/catalog 一份（接口不可用才加载 data.js 快照），见 js/catalog-live.js
+      bootCatalog();
     }
 
     init();

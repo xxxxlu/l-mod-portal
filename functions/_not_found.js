@@ -1,8 +1,9 @@
 /**
  * Plain 404 for paths this site does not serve.
  *
- * Without a Function, Cloudflare Pages answers unknown paths with index.html (200) because of the
- * SPA fallback in public/_redirects. The routes that import this answer 404 instead.
+ * Unknown static paths already get public/404.html with a 404 (there is no SPA catch-all in
+ * public/_redirects since 2026-12). The Function routes that import this (the retired admin paths,
+ * unknown /api/v1/* paths) answer a plain-text 404 so they never fall through to a page.
  */
 export function notFound() {
   return new Response('Not Found', {

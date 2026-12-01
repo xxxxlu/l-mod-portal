@@ -10,19 +10,12 @@ export async function onRequestGet() {
     supported_locales: [
       { code: 'zh-CN', label: '简体中文', flag: '🇨🇳' },
       { code: 'zh-TW', label: '繁體中文', flag: '🇹🇼' },
-      { code: 'en', label: 'English', flag: '🇺🇸' },
-      { code: 'ja', label: '日本語', flag: '🇯🇵' },
-      { code: 'ko', label: '한국어', flag: '🇰🇷' },
-      { code: 'ru', label: 'Русский', flag: '🇷🇺' },
-      { code: 'de', label: 'Deutsch', flag: '🇩🇪' },
-      { code: 'es', label: 'Español', flag: '🇪🇸' }
+      { code: 'en', label: 'English', flag: '🇺🇸' }
     ],
     features: {
       telemetry: true,
       async_commands: true,
-      steam_auth: true,
-      bat_downloader: true,
-      ai_copilot: true
+      bat_downloader: true
     },
     // 与雷达页、public/radar_status.json 的 v2 规则一致；雷达只比对 Steam 更新时间，没有实机测试
     radar_legend: {

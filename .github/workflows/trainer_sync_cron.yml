@@ -37,7 +37,7 @@ jobs:
       - name: 🛡️ Data & i18n gates
         run: |
           python3 scripts/verify_i18n_dual_pages.py
-          python3 scripts/build_game_aliases.py --check
+          python3 scripts/check_game_aliases.py
 
       - name: 🚀 Commit and push if changed
         id: push

@@ -18,10 +18,12 @@ L-MOD Vault 社交矩阵工业级高清出图与首发分发物料总装引擎 (
 - 避坑雷达每天比对一次 Steam 更新时间，不做实机测试，只说「可能」；
 - 不写「零封号 / 零闪退 / 零报毒 / 100%」。
 
-只写社媒产物，不读不写 data.js：
-- PNG 卡片写 social_distribution/ 和 public/social_distribution/ 两处（站点页面要引用）；
-- 两份发布文案和 OPERATION_PLAYBOOK.md 是运营资料，只写 private/social_ops/
-  （.gitignore 已排除，不进公开仓库，也不随站点发布）。
+只写社媒产物，不读不写 data.js；所有产物都只写 private/social_ops/
+（.gitignore 已排除，不进公开仓库，也不随站点发布）：
+- PNG 卡片写 private/social_ops/social_distribution/；
+- 两份发布文案和 OPERATION_PLAYBOOK.md 写 private/social_ops/。
+（2026-12 批 1 以前 PNG 还写仓库根的 social_distribution/ 和站点的 public/social_distribution/，
+  网站上有「社媒卡片」入口；入口已下线，两处目录已从仓库删除，旧图可从 82deaec 取回。）
 """
 
 import io
@@ -36,13 +38,10 @@ from PIL import Image, ImageDraw, ImageFont
 
 # 基础目录定位
 BASE_DIR = Path(__file__).resolve().parent.parent
-DISTRIBUTION_DIR = BASE_DIR / "social_distribution"
-# 站点从 public/ 发布，首页和雷达页直接引用 public/social_distribution/ 下的 PNG，
-# 两份必须一致，所以出图时同时写镜像（以前靠手工拷贝，容易一份新一份旧）。
-PUBLIC_MIRROR_DIR = BASE_DIR / "public" / "social_distribution"
-OUTPUT_DIRS = [DISTRIBUTION_DIR, PUBLIC_MIRROR_DIR]
-# 发布文案和运营手册是运营资料，不进公开仓库（private/ 在 .gitignore 里）
+# 社媒物料全是运营资料，不进公开仓库、不随站点发布（private/ 在 .gitignore 里）
 PRIVATE_OPS_DIR = BASE_DIR / "private" / "social_ops"
+DISTRIBUTION_DIR = PRIVATE_OPS_DIR / "social_distribution"
+OUTPUT_DIRS = [DISTRIBUTION_DIR]
 
 # ==============================================================================
 # 1. 字体配置 (精准匹配 macOS 系统内置高品质中英文字体)
@@ -1692,7 +1691,7 @@ class PlaybookGenerator:
 # 8. 主流程执行总装与批量出图
 # ==============================================================================
 def _write_everywhere(rel_path: str, data: bytes) -> list:
-    """同一份产物写进 social_distribution/ 和 public/social_distribution/ 两处。"""
+    """PNG 卡片写进 OUTPUT_DIRS（现在只有 private/social_ops/social_distribution/）。"""
     written = []
     for base in OUTPUT_DIRS:
         target = base / rel_path

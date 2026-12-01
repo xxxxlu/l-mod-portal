@@ -3,6 +3,9 @@
 > 本指南详细介绍如何使用项目中的 AI 双轮驱动体系：
 > 1. **玩家端「老L · AI 智库顾问」**（Web 端零门槛交互、代码查询、闪退排查、一键生成 .bat）
 > 2. **后台「AI 自动化流水线」**（游戏数据批量采掘、Steam 补丁智能定级预警、社交爆款文案生成）
+>
+> ⚠️ **2026-12 批 1：网站上的玩家端 AI 顾问已下线**——`public/ai_copilot.js`、`functions/api/v1/ai/*` 和页面入口都已删除，
+> 下面「第一部分」和架构图里的玩家端只作历史留档，别照着配置。第二部分的脚本不受影响。
 
 ---
 
@@ -109,7 +112,7 @@ python3 scripts/ai_patch_analyzer.py --simulate-patch cyberpunk-2077 --simulate-
 # 1. 生成指定游戏的社交文案
 python3 scripts/ai_social_publisher.py --game cyberpunk-2077
 
-# 2. 生成文案并自动保存至 social_distribution/ 目录
+# 2. 生成文案并保存到 private/social_ops/（运营资料，不进仓库、不随站点发布）
 python3 scripts/ai_social_publisher.py --game cyberpunk-2077 --save
 ```
 
@@ -133,7 +136,7 @@ python3 scripts/ai_social_publisher.py --game cyberpunk-2077 --save
 # 1. 验证 100 款游戏数据反假代码与引擎语法合规性
 python3 scripts/audit_game_data.py
 
-# 2. 验证双页面 (index.html / radar.html) 8 语言完整性与 DOM 节点
+# 2. 验证双页面 (index.html / radar.html) 三种语言（简中 / 繁中 / English）完整性与 DOM 节点
 python3 scripts/verify_i18n_dual_pages.py
 
 # 3. 重新编译生成离线分发数据包

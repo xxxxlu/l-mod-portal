@@ -4,7 +4,7 @@
  * 真源：D1 games.raw_json —— 和 public/data.js 里 GAMES_DATA 每一项同形的整份游戏数据。
  *   - 后台「游戏与指令运维」整份读写 raw_json；
  *   - games 表的其它列（title / has_console / pitfall_note …）、console_commands、scenario_bundles
- *     都是从 raw_json 派生出来的索引，每次保存在同一个 D1 batch（事务）里重建，给 AI 助手和旧接口查；
+ *     都是从 raw_json 派生出来的索引，每次保存在同一个 D1 batch（事务）里重建，给旧接口查（网站上的 AI 助手 2026-12 已下线）；
  *   - public/data.js 的 GAMES_DATA 只是快照（scripts/export_d1_snapshot.py 从 D1 导出），给前台兜底和定时任务用。
  *
  * 机器维护的字段不归后台改：
@@ -148,7 +148,8 @@ function categorizeHotkeys(hotkeys) {
 /** 修改器三个字段（hasTrainer / trainerHotkeys / trainerInfo），和定时任务写进 data.js 的一致 */
 export function trainerFieldsFor(gameId, trainers, { light = false } = {}) {
   const entry = trainers && Object.prototype.hasOwnProperty.call(trainers.games, gameId) ? trainers.games[gameId] : null;
-  if (light) return { hasTrainer: Boolean(entry) };
+  // 列表视图只要「有没有」和「哪天更新」（首页卡片显示修改器最后更新日期）；trainerUpdatedAt 只出现在列表里，不入库
+  if (light) return { hasTrainer: Boolean(entry), trainerUpdatedAt: entry ? (entry.lastUpdated || null) : null };
   if (!entry) return { hasTrainer: false, trainerHotkeys: [], trainerInfo: {} };
   const hk = Array.isArray(entry.hotkeys) ? entry.hotkeys : [];
   return {

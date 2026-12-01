@@ -1,0 +1,4 @@
+/* L-MOD Vault —— Tailwind 入口。别手改 public/css/tailwind.css，改页面后运行 python3 scripts/build_css.py */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

@@ -29,7 +29,7 @@
 
   <!-- Open Graph / WeChat / QQ / Discord -->
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://lmod-vault.pages.dev/radar.html">
+  <meta property="og:url" content="https://lmod-vault.pages.dev/radar">
   <meta property="og:site_name" content="L-MOD Vault Radar">
   <meta property="og:title" content="Steam 补丁变动与 Mod 兼容性避坑雷达 | L-MOD Vault">
   <meta property="og:description" content="每天巡检 Steam 上单机游戏的更新时间，提醒 Mod 框架和修改器可能要等适配。">
@@ -47,33 +47,8 @@
   <!-- Favicon & Touch Icons -->
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="avatar.jpg">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', '"PingFang SC"', '"Hiragino Sans GB"', '"Microsoft YaHei"', 'sans-serif'],
-            mono: ['"SF Mono"', '"JetBrains Mono"', 'Menlo', 'Consolas', 'monospace']
-          },
-          colors: {
-            radar: {
-              bg: '#0a0b0e',
-              card: '#12141a',
-              cardHover: '#181b24',
-              border: 'rgba(255, 255, 255, 0.08)',
-              green: '#10b981',
-              amber: '#f59e0b',
-              red: '#ef4444',
-              cyan: '#06b6d4',
-              blue: '#3b82f6'
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <!-- Tailwind：构建时生成的静态 CSS（scripts/build_css.py，配置在 scripts/tailwind/） -->
+  <link rel="stylesheet" href="css/tailwind.css?v=56e73e7194">
   <style>
     :root {
       --radar-bg: #f8fafc;
@@ -166,8 +141,9 @@
 </head>
 <body class="selection:bg-[#A855F7]/30 selection:text-blue-200">
 
-  <!-- WeChat Legacy Thumbnail Sniffer -->
-  <img src="avatar.jpg" alt="L-MOD Radar" style="position:absolute;left:-9999px;top:-9999px;width:300px;height:300px;opacity:0;pointer-events:none;" />
+  <!-- WeChat Legacy Thumbnail Sniffer：老版微信取页面里第一张 ≥300px 的图当分享缩略图。
+       默认用 avatar.webp（和页面别处同一张，只下载一次）；微信里 initWeChatCheck() 换成 avatar.jpg 保险。 -->
+  <img id="wechat-share-thumb" src="avatar.webp" alt="L-MOD Radar" width="300" height="300" style="position:absolute;left:-9999px;top:-9999px;width:300px;height:300px;opacity:0;pointer-events:none;" />
 
   <!-- ======================================================== -->
   <!-- WECHAT SAFE GATEWAY BANNER (微信防拦截 & 浏览器拉起指引) -->
@@ -308,50 +284,17 @@
                 <span class="flex items-center space-x-2"><span>🇨🇳</span><span>简体中文</span></span>
                 <span class="lang-check text-[#A855F7] font-bold">✓</span>
               </button>
-              <button onclick="selectLanguage('en', '🇺🇸', 'English')" class="lang-option w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-white/10 transition-colors text-zinc-200" data-lang="en">
-                <span class="flex items-center space-x-2"><span>🇺🇸</span><span>English</span></span>
-                <span class="lang-check hidden text-[#A855F7] font-bold">✓</span>
-              </button>
               <button onclick="selectLanguage('zh-TW', '🇭🇰', '繁體中文')" class="lang-option w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-white/10 transition-colors text-zinc-200" data-lang="zh-TW">
                 <span class="flex items-center space-x-2"><span>🇭🇰</span><span>繁體中文</span></span>
                 <span class="lang-check hidden text-[#A855F7] font-bold">✓</span>
               </button>
-              <button onclick="selectLanguage('ja', '🇯🇵', '日本語')" class="lang-option w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-white/10 transition-colors text-zinc-200" data-lang="ja">
-                <span class="flex items-center space-x-2"><span>🇯🇵</span><span>日本語</span></span>
-                <span class="lang-check hidden text-[#A855F7] font-bold">✓</span>
-              </button>
-              <button onclick="selectLanguage('ko', '🇰🇷', '한국어')" class="lang-option w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-white/10 transition-colors text-zinc-200" data-lang="ko">
-                <span class="flex items-center space-x-2"><span>🇰🇷</span><span>한국어</span></span>
-                <span class="lang-check hidden text-[#A855F7] font-bold">✓</span>
-              </button>
-              <button onclick="selectLanguage('ru', '🇷🇺', 'Русский')" class="lang-option w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-white/10 transition-colors text-zinc-200" data-lang="ru">
-                <span class="flex items-center space-x-2"><span>🇷🇺</span><span>Русский</span></span>
-                <span class="lang-check hidden text-[#A855F7] font-bold">✓</span>
-              </button>
-              <button onclick="selectLanguage('de', '🇩🇪', 'Deutsch')" class="lang-option w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-white/10 transition-colors text-zinc-200" data-lang="de">
-                <span class="flex items-center space-x-2"><span>🇩🇪</span><span>Deutsch</span></span>
-                <span class="lang-check hidden text-[#A855F7] font-bold">✓</span>
-              </button>
-              <button onclick="selectLanguage('es', '🇪🇸', 'Español')" class="lang-option w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-white/10 transition-colors text-zinc-200" data-lang="es">
-                <span class="flex items-center space-x-2"><span>🇪🇸</span><span>Español</span></span>
+              <button onclick="selectLanguage('en', '🇺🇸', 'English')" class="lang-option w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-white/10 transition-colors text-zinc-200" data-lang="en">
+                <span class="flex items-center space-x-2"><span>🇺🇸</span><span>English</span></span>
                 <span class="lang-check hidden text-[#A855F7] font-bold">✓</span>
               </button>
             </div>
           </div>
         </div>
-
-        <!-- L-MOD AI COPILOT BADGE -->
-        <button 
-          id="radar-ai-btn"
-          type="button"
-          onclick="window.LMOD_AI_COPILOT && window.LMOD_AI_COPILOT.openDrawer()"
-          title="老L · AI 游戏智库顾问 (快捷键: Cmd+K / Ctrl+K)"
-          class="flex items-center space-x-1.5 bg-gradient-to-r from-purple-500/15 via-violet-500/15 to-pink-500/15 hover:from-purple-500/25 hover:to-pink-500/25 text-purple-700 dark:text-purple-300 px-3.5 py-2 rounded-xl text-xs font-bold border border-purple-500/30 dark:border-purple-400/30 shadow-sm transition-all cursor-pointer"
-        >
-          <span class="text-sm">🤖</span>
-          <span class="tracking-tight" id="radar-ai-btn-text">AI 顾问</span>
-          <span class="hidden sm:inline text-[9px] font-mono px-1 py-0.5 rounded bg-purple-500/20 text-purple-300">⌘K</span>
-        </button>
 
         <a href="/" class="flex items-center space-x-2 bg-white/5 hover:bg-white/10 text-zinc-200 border border-white/10 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all">
           <svg class="w-4 h-4 text-[#A855F7]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
@@ -645,20 +588,6 @@
           </div>
         </div>
 
-        <!-- Section 2.5: 5-Card High-Definition Matrix Preview (1080x1440 HD) -->
-        <div id="drawer-cards-section" class="bg-[#181a24] rounded-2xl p-4 sm:p-5 border border-purple-500/30 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-purple-300 uppercase tracking-wider flex items-center gap-1.5">
-              <span id="drawer-matrix-title">🎨 官方 5 联 1080×1440 高清避坑卡片 (实装)</span>
-            </span>
-            <span class="text-[10px] bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded font-mono font-bold" id="drawer-matrix-tag">社交媒体矩阵</span>
-          </div>
-          <p class="text-[11px] text-zinc-400" id="drawer-matrix-desc">已就绪首发 5 联高清卡片，点击任意卡片查看大图：</p>
-          <div id="drawer-cards-scroll" class="flex space-x-3 overflow-x-auto pb-2 no-scrollbar">
-            <!-- Injected by openGameDrawer() -->
-          </div>
-        </div>
-
         <!-- Section 3: Community Secret Code Conversion Card -->
         <div class="relative overflow-hidden bg-gradient-to-br from-zinc-900 via-zinc-900 to-black rounded-2xl p-5 border border-amber-500/30 space-y-3">
           <div class="flex items-center justify-between">
@@ -717,15 +646,14 @@
   <!-- ======================================================== -->
   <!-- 8. DATA SCRIPT INCLUSION & RADAR APP LOGIC              -->
   <!-- ======================================================== -->
-  <script src="data.js?v=20261124b"></script>
-  <!-- Live game data from D1 (/api/v1/catalog); the data.js snapshot above renders first -->
-  <script src="js/catalog-live.js?v=20261123"></script>
-  <!-- L-MOD Vault Modern API & Telemetry Client -->
-  <script src="js/vault-client.js"></script>
-  <!-- L-MOD AI Copilot -->
-  <script src="ai_copilot.js?v=20261124"></script>
+  <!-- UI strings (zh-CN / zh-TW / en), generated by scripts/build_i18n_matrix.py -->
+  <script src="js/i18n.js?v=7c2834dc04"></script>
+  <!-- Game data: the /api/v1/catalog list (radar fields included); data.js snapshot only when the API is down -->
+  <script src="js/catalog-live.js?v=4b2c257763"></script>
+  <!-- Anonymous page analytics -->
+  <script src="js/vault-client.js?v=441747407f"></script>
   <!-- Site-wide emergency broadcast banner (/api/v1/radar/overview) -->
-  <script src="js/emergency-broadcast.js"></script>
+  <script src="js/emergency-broadcast.js?v=8438e6f780"></script>
   <script>
     // ========================================================
     // RADAR GUIDES (engine label + how-to steps + helper .bat)
@@ -1337,19 +1265,19 @@ pause`
     let currentSortMode = 'risk-desc';
     let activeDrawerGame = null;
 
-    let currentLang = localStorage.getItem('lmod_lang') || 'zh-CN';
+    let currentLang = 'zh-CN'; // set by initLanguage()
     let translations = window.TRANSLATIONS_DATA || {};
 
     const LANG_CONFIG = {
       'zh-CN': { flag: '🇨🇳', name: '简体中文' },
-      'en':    { flag: '🇺🇸', name: 'English' },
       'zh-TW': { flag: '🇭🇰', name: '繁體中文' },
-      'ja':    { flag: '🇯🇵', name: '日本語' },
-      'ko':    { flag: '🇰🇷', name: '한국어' },
-      'ru':    { flag: '🇷🇺', name: 'Русский' },
-      'de':    { flag: '🇩🇪', name: 'Deutsch' },
-      'es':    { flag: '🇪🇸', name: 'Español' }
+      'en':    { flag: '🇺🇸', name: 'English' }
     };
+    // Languages the site no longer offers (2026-12): a saved choice falls back to English
+    const RETIRED_LANGS = ['ja', 'ko', 'ru', 'de', 'es'];
+
+    function lsGet(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
+    function lsSet(key, value) { try { window.localStorage.setItem(key, value); return true; } catch (e) { return false; } }
 
     function t(key, fallback = '') {
       if (translations[currentLang] && translations[currentLang][key]) {
@@ -1393,8 +1321,11 @@ pause`
     });
 
     function selectLanguage(langCode, flag, name) {
+      if (!LANG_CONFIG[langCode]) langCode = 'en';
+      flag = flag || LANG_CONFIG[langCode].flag;
+      name = name || LANG_CONFIG[langCode].name;
       currentLang = langCode;
-      localStorage.setItem('lmod_lang', langCode);
+      lsSet('lmod_lang', langCode);
 
       const flagEl = document.getElementById('current-lang-flag');
       const nameEl = document.getElementById('current-lang-name');
@@ -1427,7 +1358,11 @@ pause`
       if (window.TRANSLATIONS_DATA) {
         translations = window.TRANSLATIONS_DATA;
       }
-      const savedLang = localStorage.getItem('lmod_lang') || 'zh-CN';
+      let savedLang = lsGet('lmod_lang') || 'zh-CN';
+      if (RETIRED_LANGS.includes(savedLang)) {
+        savedLang = 'en';
+        lsSet('lmod_lang', 'en');
+      }
       currentLang = LANG_CONFIG[savedLang] ? savedLang : 'zh-CN';
       const cfg = LANG_CONFIG[currentLang] || LANG_CONFIG['zh-CN'];
 
@@ -1527,10 +1462,6 @@ pause`
       if (hGroup) hGroup.innerText = t('radarSecretGroupBtn', '进避坑互助群暗号:');
       const hRet = document.getElementById('radar-return-btn-text');
       if (hRet) hRet.innerText = t('returnMainVault', '返回 L-MOD 主库');
-      const aiBtn = document.getElementById('radar-ai-btn');
-      if (aiBtn) aiBtn.title = t('headerAiBtnTitle', '老L · AI 游戏智库顾问 (快捷键: Cmd+K / Ctrl+K)');
-      const aiText = document.getElementById('radar-ai-btn-text');
-      if (aiText) aiText.innerText = t('headerAiBtnText', 'AI 顾问');
 
       const menuTitle = document.getElementById('lang-menu-title');
       if (menuTitle) menuTitle.innerText = t('selectLanguage', '选择语言 · Select Language');
@@ -1648,13 +1579,6 @@ pause`
       const dCopyBat = document.getElementById('drawer-btn-copy-bat');
       if (dCopyBat) dCopyBat.innerText = t('drawerCopyBatBtn', '一键复制代码');
 
-      const dMatrixTitle = document.getElementById('drawer-matrix-title');
-      if (dMatrixTitle) dMatrixTitle.innerText = t('drawerCardsSectionTitle', '🎨 官方 5 联 1080×1440 高清避坑卡片 (实装)');
-      const dMatrixTag = document.getElementById('drawer-matrix-tag');
-      if (dMatrixTag) dMatrixTag.innerText = t('drawerMatrixTag', '社交媒体矩阵');
-      const dMatrixDesc = document.getElementById('drawer-matrix-desc');
-      if (dMatrixDesc) dMatrixDesc.innerText = t('drawerCardsSectionDesc', '已就绪首发 5 联高清卡片，点击任意卡片查看大图：');
-
       const dSecTitle = document.getElementById('drawer-secret-card-title');
       if (dSecTitle) dSecTitle.innerText = t('drawerSecretCardTitle', '【老L·单机避坑局】玩家互助群');
       const dSecTag = document.getElementById('drawer-secret-card-tag');
@@ -1671,9 +1595,6 @@ pause`
       if (dTip2) dTip2.innerText = t('drawerSecretTips2', '群文件不放 exe');
       const dMainBtn = document.getElementById('drawer-cta-main-text');
       if (dMainBtn) dMainBtn.innerText = t('drawerMainVaultBtn', '🎮 进入 L-MOD 主库查看完整代码与场景套餐');
-
-      const dlModalText = document.getElementById('image-modal-download-text');
-      if (dlModalText) dlModalText.innerText = t('downloadOriginalImage', '下载 1080×1440 原图');
     }
 
     // ========================================================
@@ -1765,8 +1686,8 @@ pause`
         riskDesc: advice || riskDesc,
         advice,
         framework: fw,
-        // Contract 7.6: trainer date comes from the existing trainerInfo.lastUpdated.
-        trainerUpdated: reason === 'trainer-behind' && game.trainerInfo ? formatRadarDate(game.trainerInfo.lastUpdated) : null,
+        // Contract 7.6: trainer date comes from trainerInfo.lastUpdated (the catalog list carries it as trainerUpdatedAt).
+        trainerUpdated: reason === 'trainer-behind' ? formatRadarDate(game.trainerUpdatedAt || (game.trainerInfo && game.trainerInfo.lastUpdated) || null) : null,
         frameworkName,
         buildId: game.steamBuildId ? String(game.steamBuildId) : null,
         buildUpdated: formatRadarDate(game.steamBuildUpdatedAt),
@@ -1998,7 +1919,7 @@ pause`
       const riskDesc = document.getElementById('drawer-risk-desc');
       riskTitle.innerText = meta.riskTitle;
       if (meta.advice) {
-        const cjk = currentLang === 'zh-CN' || currentLang === 'zh-TW' || currentLang === 'ja';
+        const cjk = currentLang === 'zh-CN' || currentLang === 'zh-TW';
         riskDesc.innerText = `${t('radarFieldAdvice', '更新后怎么办')}${cjk ? '：' : ': '}${meta.advice}`;
       } else {
         riskDesc.innerText = meta.riskDesc;
@@ -2025,44 +1946,6 @@ pause`
 
       // Bat script
       document.getElementById('drawer-code-pre').innerText = meta.batPreview;
-
-      // Populate 5 Cards if Flagship
-      const RADAR_FLAGSHIP_FOLDERS = {
-        'cyberpunk-2077': '01_cyberpunk-2077',
-        'black-myth-wukong': '02_black-myth-wukong',
-        'witcher-3': '03_witcher-3',
-        'baldurs-gate-3': '04_baldurs-gate-3',
-        'elden-ring': '05_elden-ring',
-        'skyrim-se': '06_skyrim-se',
-        'fallout-4': '07_fallout-4'
-      };
-      const cardsSec = document.getElementById('drawer-cards-section');
-      const cardsScroll = document.getElementById('drawer-cards-scroll');
-      const folder = RADAR_FLAGSHIP_FOLDERS[game.id];
-
-      if (folder && cardsSec && cardsScroll) {
-        cardsSec.classList.remove('hidden');
-        const cardMetas = [
-          { num: 1, name: 'hook', title: t('slide1Title', 'Slide 1 · 痛点避坑卡') },
-          { num: 2, name: 'setup', title: t('slide2Title', 'Slide 2 · 控制台设置卡') },
-          { num: 3, name: 'commands', title: t('slide3Title', 'Slide 3 · 场景套餐卡') },
-          { num: 4, name: 'mods', title: t('slide4Title', 'Slide 4 · 护航模组卡') },
-          { num: 5, name: 'cta', title: t('slide5Title', 'Slide 5 · 避坑雷达自取卡') }
-        ];
-        cardsScroll.innerHTML = cardMetas.map(m => {
-          const imgUrl = `social_distribution/${folder}/images/card_${m.num}_${m.name}.png`;
-          return `
-            <div class="shrink-0 w-32 space-y-1.5 cursor-pointer group" onclick="openImageModal('${imgUrl}', '《${localizedTitle}》${m.title}')">
-              <div class="relative overflow-hidden rounded-xl border border-white/10 group-hover:border-purple-500/50 transition-all bg-black aspect-[3/4]">
-                <img src="${imgUrl}" alt="${m.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
-              </div>
-              <div class="text-[10px] text-zinc-300 truncate text-center">${m.title}</div>
-            </div>
-          `;
-        }).join('');
-      } else if (cardsSec) {
-        cardsSec.classList.add('hidden');
-      }
 
       // Secret code
       document.getElementById('drawer-secret-code').innerText = `【${secretCode}】`;
@@ -2351,40 +2234,19 @@ pause`
       }
     }
 
-    // ==========================================
-    // IMAGE MODAL PREVIEW HANDLER
-    // ==========================================
-    function openImageModal(src, title) {
-      const modal = document.getElementById('image-modal');
-      const img = document.getElementById('image-modal-img');
-      const titleEl = document.getElementById('image-modal-title');
-      const dl = document.getElementById('image-modal-download');
-      if (!modal || !img) return;
-
-      img.src = src;
-      if (titleEl) titleEl.innerText = title || '1080×1440 HD Card';
-      if (dl) {
-        dl.href = src;
-        dl.setAttribute('download', src.split('/').pop());
-      }
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeImageModal() {
-      const modal = document.getElementById('image-modal');
-      if (!modal) return;
-      modal.classList.remove('flex');
-      modal.classList.add('hidden');
-    }
-
     function initWeChatCheck() {
       const ua = (navigator.userAgent || '').toLowerCase();
       const isWeChat = ua.includes('micromessenger') || window.location.search.includes('wechat=1') || window.location.search.includes('wx=1');
+      if (isWeChat) {
+        const thumb = document.getElementById('wechat-share-thumb');
+        if (thumb) thumb.src = 'avatar.jpg';
+      }
       const banner = document.getElementById('wechat-safe-banner');
       if (!banner) return;
       if (isWeChat) {
-        if (sessionStorage.getItem('lmod_wx_dismissed') === '1') return;
+        let dismissed = false;
+        try { dismissed = sessionStorage.getItem('lmod_wx_dismissed') === '1'; } catch (e) {}
+        if (dismissed) return;
         banner.classList.remove('hidden');
         requestAnimationFrame(() => {
           banner.classList.remove('-translate-y-full');
@@ -2401,12 +2263,12 @@ pause`
         setTimeout(() => {
           banner.classList.add('hidden');
         }, 450);
-        sessionStorage.setItem('lmod_wx_dismissed', '1');
+        try { sessionStorage.setItem('lmod_wx_dismissed', '1'); } catch (e) {}
       }
     }
 
     function initTheme() {
-      const savedTheme = localStorage.getItem('lmod_theme');
+      const savedTheme = lsGet('lmod_theme');
       if (savedTheme) {
         applyTheme(savedTheme);
       } else {
@@ -2417,7 +2279,7 @@ pause`
     function toggleTheme() {
       const isDark = document.documentElement.classList.contains('dark');
       const newTheme = isDark ? 'light' : 'dark';
-      localStorage.setItem('lmod_theme', newTheme);
+      lsSet('lmod_theme', newTheme);
       applyTheme(newTheme);
     }
 
@@ -2435,54 +2297,28 @@ pause`
 
     function initRadar() {
       initTheme();
-      if (window.GAMES_DATA) {
-        allGames = window.GAMES_DATA;
-      } else if (window.GAMES_DATABASE) {
-        allGames = window.GAMES_DATABASE;
-      }
       initLanguage();
       renderRadarUI();
-      updateMetrics();
-      applyFilters();
-      handleUrlParams();
       initWeChatCheck();
       if (window.LModTracker) window.LModTracker.trackPageView();
-      refreshCatalogFromApi();
+      loadRadarGames();
     }
 
-    // 游戏内容的真源是 D1：先用 data.js 快照渲染，再向 /api/v1/catalog 要最新目录，有变化才重画。
-    // 雷达字段仍以快照为准（和 radar_status.json 同批发布，见 js/catalog-live.js）；接口不可用就一直用快照。
-    function refreshCatalogFromApi() {
-      if (!window.LmodCatalog) return;
-      window.LmodCatalog.refresh(allGames).then(changed => {
-        if (!changed) return;
+    // 游戏内容的真源是 D1：只拉 /api/v1/catalog 一份（目录里已经带雷达字段），接口不可用才加载 data.js 快照。见 js/catalog-live.js
+    function loadRadarGames() {
+      const done = games => {
+        allGames = games || [];
         renderTicker();
         updateMetrics();
         applyFilters();
-        if (activeDrawerGame) {
-          if (allGames.indexOf(activeDrawerGame) !== -1) openGameDrawer(activeDrawerGame);
-          else closeGameDrawer();
-        } else {
-          handleUrlParams(); // ?game= 指向快照里没有的新游戏 → 现在能打开了
-        }
-      });
+        handleUrlParams();
+      };
+      if (!window.LmodCatalog) return done([]);
+      window.LmodCatalog.boot().then(result => done(result.games), () => done([]));
     }
 
     window.addEventListener('DOMContentLoaded', initRadar);
 </script>
-  <!-- High-Definition Image Preview Modal -->
-  <div id="image-modal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md hidden items-center justify-center p-4 transition-all" onclick="closeImageModal()">
-    <div class="relative max-w-4xl max-h-[95vh] flex flex-col items-center" onclick="event.stopPropagation()">
-      <button onclick="closeImageModal()" class="absolute -top-10 right-0 text-white/70 hover:text-white p-2 cursor-pointer">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-      </button>
-      <img id="image-modal-img" src="" alt="Card Preview" class="max-h-[82vh] rounded-2xl shadow-2xl border border-white/20 object-contain">
-      <div class="mt-3 flex items-center space-x-3 text-xs">
-        <span id="image-modal-title" class="text-white font-bold"></span>
-        <a id="image-modal-download" href="#" download class="px-4 py-1.5 rounded-full bg-[#A855F7] hover:bg-[#A855F7] text-white font-semibold transition-all"><span id="image-modal-download-text">下载 1080×1440 原图</span></a>
-      </div>
-    </div>
-  </div>
 
 </body>
 </html>

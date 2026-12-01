@@ -7,7 +7,8 @@ L-MOD Vault 自动化公网可访问性与生产健康度自检巡检工具 (Dep
 ==============================================================================
 核心能力：
 1. 探测公网 URL (或本地开发服务) 的关键端点 HTTP 状态码、响应延迟与 CDN 头；
-2. 校验首页 (index.html)、避坑雷达 (radar.html)、核心包 (data.js)、头像 (avatar.jpg) 与 Favicon；
+2. 校验首页 (index.html)、避坑雷达 (radar.html)、快照 (data.js)、文案 (js/i18n.js)、样式 (css/tailwind.css)、
+   头像 (avatar.webp / 分享图 avatar.jpg)、Favicon、robots / sitemap，以及未知路径是真 404；
 3. 校验 Top 14 旗舰游戏的数据结构与链接（指令要有来源、Mod 要有来源页面、链接必须是 https 且不指向已知不存在的镜像；不按条数计分）；
 4. 模拟真实微信内置浏览器 User-Agent 嗅探与防拦截遮罩组件完整性；
 5. 输出工业级诊断报告与 100 分制健康度评分 (支持 CI/CD 自动化退出码门禁)。
@@ -285,11 +286,16 @@ class DeploymentVerifier:
         endpoints = [
             ("主站首页 (/index.html)", "index.html", 200, 50 * 1024),
             ("避坑雷达 (/radar.html)", "radar.html", 200, 30 * 1024),
-            ("核心全息数据库 (/data.js)", "data.js", 200, 1000 * 1024),
-            ("老L专属头像 (/avatar.jpg)", "avatar.jpg", 200, 200 * 1024),
+            ("游戏快照，接口不通时用 (/data.js)", "data.js", 200, 1000 * 1024),
+            ("界面文案 (/js/i18n.js)", "js/i18n.js", 200, 20 * 1024),
+            ("Tailwind 静态样式 (/css/tailwind.css)", "css/tailwind.css", 200, 20 * 1024),
+            ("头像 WebP (/avatar.webp)", "avatar.webp", 200, 2 * 1024),
+            ("分享图 og:image (/avatar.jpg)", "avatar.jpg", 200, 20 * 1024),
             ("矢量品牌标 (/favicon.svg)", "favicon.svg", 200, 500),
+            ("爬虫规则 (/robots.txt)", "robots.txt", 200, 100),
+            ("站点地图 (/sitemap.xml)", "sitemap.xml", 200, 100),
             ("Cloudflare 生产头配置 (/_headers)", "_headers", 200, 100),
-            ("SPA 路由与回退重定向 (/_redirects)", "_redirects", 200, 50),
+            ("重定向规则 (/_redirects)", "_redirects", 200, 50),
             ("GitHub Pages 旁路声明 (/.nojekyll)", ".nojekyll", 200, 0)
         ]
 
@@ -312,10 +318,44 @@ class DeploymentVerifier:
                 err_msg = res.get("error") or f"文件过小 (现存 {len(res['data'])} bytes, 需 >= {min_bytes})"
                 print(f"  {status_str} {mode_tag} {desc:<34} {RED}{err_msg}{RESET}")
 
+        # Unknown paths must be a real 404 (no SPA catch-all answering 200 with index.html)
+        ok_404, desc_404 = self.check_unknown_path_is_404()
+        if ok_404:
+            passed_count += 1
+            print(f"  {GREEN}✔ 404{RESET}    {desc_404}")
+        else:
+            print(f"  {RED}✖ FAIL{RESET}   {desc_404}")
+        total_checks = len(endpoints) + 1
+
         # Score calculation: up to 30 points
-        endpoint_pts = round((passed_count / len(endpoints)) * 30, 1)
+        endpoint_pts = round((passed_count / total_checks) * 30, 1)
         self.scores["endpoints"] = endpoint_pts
-        print(f"\n  • 核心端点健康得分: {BOLD}{endpoint_pts} / 30{RESET} (合格率: {passed_count}/{len(endpoints)})")
+        print(f"\n  • 核心端点健康得分: {BOLD}{endpoint_pts} / 30{RESET} (合格率: {passed_count}/{total_checks})")
+
+    def check_unknown_path_is_404(self):
+        """Over HTTP: an unknown path must answer 404. Locally: 404.html exists and _redirects has no /* rule."""
+        if self.target_url:
+            url = f"{self.target_url}/__lmod_probe_not_found__/x"
+            proxy_handler = urllib.request.ProxyHandler({}) if "127.0.0.1" in self.target_url or "localhost" in self.target_url else None
+            opener = urllib.request.build_opener(proxy_handler) if proxy_handler else urllib.request.build_opener()
+            try:
+                with opener.open(urllib.request.Request(url, headers={"User-Agent": "L-MOD-Vault-Deployment-Verifier/1.0"}),
+                                 timeout=self.timeout) as resp:
+                    return False, f"[HTTP] 未知路径返回了 {resp.status}（应为 404）"
+            except urllib.error.HTTPError as e:
+                if e.code == 404:
+                    return True, "[HTTP] 未知路径返回 404"
+                return False, f"[HTTP] 未知路径返回了 {e.code}（应为 404）"
+            except Exception as e:  # noqa: BLE001 — network down: fall through to the local check
+                pass
+        nf = PUBLIC_DIR / "404.html"
+        redirects = PUBLIC_DIR / "_redirects"
+        catch_all = redirects.exists() and any(
+            line.split()[:1] == ["/*"] for line in redirects.read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.lstrip().startswith("#"))
+        if nf.exists() and not catch_all:
+            return True, "[FILE] public/404.html 存在，_redirects 没有 /* 兜底"
+        return False, "[FILE] 缺 public/404.html 或 _redirects 里有 /* 兜底（未知路径会变成 200）"
 
     def verify_top14_flagship_games(self):
         """Top 14: the data must be well-formed and every link must be a real https link.
@@ -382,7 +422,8 @@ class DeploymentVerifier:
             ("首页 (index.html) 挂载防拦截条 DOM (id='wechat-safe-banner')", "wechat-safe-banner" in res_index["text"]),
             ("首页内核集成 MicroMessenger UA 智能嗅探逻辑", "micromessenger" in res_index["text"].lower()),
             ("首页具备 dismissWeChatBanner 单会话免打扰控制", "dismisswechatbanner" in res_index["text"].lower()),
-            ("首页具备底包 300x300 隐藏式分享缩略图 (avatar.jpg)", "avatar.jpg" in res_index["text"] and "300px" in res_index["text"]),
+            ("首页具备底包 300x300 隐藏式分享缩略图 (avatar.webp，微信里换 avatar.jpg)",
+             'id="wechat-share-thumb"' in res_index["text"] and "avatar.jpg" in res_index["text"] and "300px" in res_index["text"]),
             ("避坑雷达 (radar.html) 挂载防拦截条 DOM (id='wechat-safe-banner')", "wechat-safe-banner" in res_radar["text"]),
             ("避坑雷达内核集成 MicroMessenger UA 智能嗅探逻辑", "micromessenger" in res_radar["text"].lower()),
             ("避坑雷达具备在浏览器中打开指引引导", "在浏览器打开" in res_radar["text"])

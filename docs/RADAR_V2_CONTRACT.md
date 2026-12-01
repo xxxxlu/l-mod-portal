@@ -47,7 +47,7 @@ v2 的目标：**全部 99 款上了 Steam 的游戏都巡检；只用能核实�
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| `radarReason` | `'recent-update-hooks' \| 'recent-update' \| 'trainer-behind' \| 'quiet'` | 第 2.2 节的原因码；雷达页按它出 8 种语言的文案 |
+| `radarReason` | `'recent-update-hooks' \| 'recent-update' \| 'trainer-behind' \| 'quiet'` | 第 2.2 节的原因码；雷达页按它出三种语言（简中 / 繁中 / English）的文案 |
 | `steamBuildUpdatedAt` | ISO 8601 UTC 字符串，带 `Z` | Steam 当前 build 的发布时间 |
 | `radarFramework` | `{ name: string, url: string } \| null` | 来自框架资料；没有就是 null |
 | `latestSteamPatchUrl` | string | 最新公告链接；没有就用 `https://store.steampowered.com/news/app/<appid>` |
@@ -78,13 +78,13 @@ v2 的目标：**全部 99 款上了 Steam 的游戏都巡检；只用能核实�
 | 会话 | 只能改 | 不许碰 |
 |---|---|---|
 | **radar-engine** | `scripts/steam_patch_monitor.py`、`.github/workflows/patch_radar_cron.yml`、`docs/STEAM_PATCH_MONITOR_GUIDE.md`；新建测试放 `scripts/tests/radar/`（含假数据） | `public/data.js` 和 `docs/PATCH_MONITOR_LATEST.md`（这两个由定时任务写，**改了也别提交**）、`scripts/radar_frameworks/part-*.json` |
-| **radar-page** | `public/radar.html`（`public/radar/index.html` 由 `scripts/build_prod.py` 从它生成，跟着提交）、`src/i18n/translations.json`、`public/data.js` 里**只限** `TRANSLATIONS_DATA` 段、`public/ai_copilot.js` 里雷达状态那几句文案 | `public/data.js` 的 `GAMES_DATA` 段、雷达脚本、框架资料 |
+| **radar-page** | `public/radar.html`（`public/radar/index.html` 由 `scripts/build_prod.py` 从它生成，跟着提交）、`scripts/build_i18n_matrix.py`（生成 `src/i18n/translations.json`、`public/js/i18n.js`；2026-12 起文案不在 `data.js` 里了，AI 助手也已下线） | `public/data.js` 的 `GAMES_DATA` 段、雷达脚本、框架资料 |
 | **radar-data-1** | 只建 `scripts/radar_frameworks/part-1.json`（排名 1–34） | 其它一切 |
 | **radar-data-2** | 只建 `scripts/radar_frameworks/part-2.json`（排名 35–67） | 其它一切 |
 | **radar-data-3** | 只建 `scripts/radar_frameworks/part-3.json`（排名 68–100） | 其它一切 |
 | 协调人 | 本文件、合并 | — |
 
-⚠️ `scripts/build_i18n_matrix.py` 里还存着一份旧文案，重跑会把 8 语言词条改回假的说法，**谁都别跑它**。
+（旧注：这里曾提醒「`build_i18n_matrix.py` 存着旧文案，别跑」。2026-12 批 1 起它就是三种语言文案的唯一来源，改文案就改它再运行。）
 
 ## 4. 框架资料格式（`scripts/radar_frameworks/part-N.json`）
 
@@ -133,7 +133,7 @@ v2 的目标：**全部 99 款上了 Steam 的游戏都巡检；只用能核实�
 - **radar-page**：
   - 页面上不再有「实测通过」「完美兼容」「老L团队」的说法。
   - 卡片和抽屉里能看到原因、Steam 最近一次更新时间、上次巡检时间、框架名和链接；新字段缺失时（定时任务还没跑新版）照旧能显示。
-  - 8 种语言都有词条，`verify_i18n_dual_pages.py` 绿。
+  - 三种语言都有词条，`verify_i18n_dual_pages.py` 绿。
   - 本地起静态服务器用真实 `data.js` 看一遍；新字段用浏览器控制台临时塞假数据看效果，**不提交假数据**。交付附截图。
 - **radar-data-N**：
   - 文件是合法 JSON，条目数正好等于自己那段排名的游戏数。

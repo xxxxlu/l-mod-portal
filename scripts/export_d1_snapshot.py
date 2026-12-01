@@ -4,9 +4,9 @@
 scripts/export_d1_snapshot.py —— 从 D1（只读）导出游戏数据，重新生成 public/data.js 的 GAMES_DATA 快照
 
 D1 games.raw_json 是游戏数据的真源（后台直接改它）。public/data.js 里的 GAMES_DATA 只是快照，用在：
-  - 网站先用它渲染、接口拿不到时兜底（GitHub Pages、断网、接口挂了）；
+  - 网站接口拿不到时才加载它兜底（GitHub Pages 跨域失败、断网、接口挂了）；
   - 每天的雷达 / 修改器定时任务读它、往里写机器字段；
-  - scripts/build_game_aliases.py 生成 AI 助手的别名表。
+  - scripts/check_game_aliases.py 查别名冲突（网站搜索直接读 aliases 字段）。
 所以发版前跑一次，把后台改的内容带进快照。
 
 规则：
@@ -27,7 +27,7 @@ D1 games.raw_json 是游戏数据的真源（后台直接改它）。public/data
   加 --output <dir> 把 data.js / radar_status.json 写到别的目录（不动仓库里的文件）
 
 写完之后：
-  python3 scripts/build_game_aliases.py        # AI 助手的别名表跟着快照走
+  python3 scripts/check_game_aliases.py        # 查别名冲突
   python3 scripts/build_prod.py && python3 scripts/verify_deployment.py && python3 scripts/verify_i18n_dual_pages.py
 """
 
@@ -237,7 +237,7 @@ def main():
     if args.output and os.path.exists(TRAINERS_PATH) and os.path.abspath(out_dir) != os.path.dirname(TRAINERS_PATH):
         shutil.copy2(TRAINERS_PATH, os.path.join(out_dir, 'trainers.json'))
     print(f"✅ 写好 {os.path.relpath(js_out, BASE_DIR)}（只换了 GAMES_DATA 一段）和 radar_status.json（{count} 款，{size} 字节）")
-    print("下一步：python3 scripts/build_game_aliases.py，然后跑 build_prod / verify_deployment / verify_i18n_dual_pages 三道门禁")
+    print("下一步：python3 scripts/check_game_aliases.py，然后跑 build_prod / verify_deployment / verify_i18n_dual_pages 三道门禁")
     return 0
 
 

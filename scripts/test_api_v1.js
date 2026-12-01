@@ -133,21 +133,7 @@ async function runTests() {
   const resTel = await telHandler.onRequestPost({ request: reqTel, env: mockEnv, waitUntil: fn => fn });
   console.log('✓ /api/v1/telemetry/events:', resTel.status);
 
-  // 9. Test /api/v1/ai/context
-  const aiHandler = await import('../functions/api/v1/ai/context.js');
-  const reqAi = new Request('http://localhost/api/v1/ai/context', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      query: '刷钱 money 武器',
-      game_id: 'cyberpunk-2077'
-    })
-  });
-  const resAi = await aiHandler.onRequestPost({ request: reqAi, env: mockEnv });
-  const dataAi = await resAi.json();
-  console.log('✓ /api/v1/ai/context:', resAi.status, `Retrieved commands: ${dataAi.data.context.retrieved_commands.length}`);
-
-  console.log('\n🎉 ALL 9 ENDPOINTS TESTED & PASSED VERIFICATION!');
+  console.log('\n🎉 ALL 8 ENDPOINTS TESTED & PASSED VERIFICATION!');
 }
 
 runTests().catch(err => {
